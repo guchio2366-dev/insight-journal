@@ -189,13 +189,22 @@ export function createAsiaIndustry(root:HTMLElement,config:Config,getState:()=>A
   if(getState().field!=='industry'||current().kind==='trade')return;
   if(root.dataset.region==='southeast-asia'&&!getState().place)return;
   if(current().kind==='regional'){
-   const topic=current(),state=getState(),visibleSites=regionalSites.filter(site=>matchingRegionalGroup(topic.id,site.group)&&(!state.place||site.country===state.place));
-   const features={type:'FeatureCollection' as const,features:visibleSites.map(site=>({type:'Feature' as const,properties:{id:site.id,group:site.group,country:site.country,color:regionalGroups.find(g=>g.id===site.group)?.color??'#648075'},geometry:{type:'Point' as const,coordinates:site.point}}))};
+   const topic=current(),state=getState();
+   // A chosen industry keeps the rest of its sector on the map, faded, so its places can be compared with the others.
+   const focusGroups:readonly string[]|null=topic.id==='sc-overview'||southIndustryGroups(topic.id)?null:south?[topic.id]:topicGroups(topic.id);
+   const focusSector=focusGroups?.length===1?southIndustrySectors.find(sector=>sector.groups.includes(focusGroups[0] as never)):undefined;
+   const inBase=(site:{group:string})=>!focusGroups||south?matchingRegionalGroup(topic.id,site.group):focusSector?focusSector.groups.includes(site.group as never):true;
+   const isFocus=(group:string)=>!focusGroups||focusGroups.includes(group);
+   const visibleSites=regionalSites.filter(site=>inBase(site)&&(!state.place||site.country===state.place));
+   root.dataset.industryFocusGroup=focusGroups?.join(',')??'';
+   const features={type:'FeatureCollection' as const,features:visibleSites.map(site=>({type:'Feature' as const,properties:{id:site.id,group:site.group,country:site.country,focus:isFocus(site.group),color:regionalGroups.find(g=>g.id===site.group)?.color??'#648075'},geometry:{type:'Point' as const,coordinates:site.point}}))};
    const source=map.getSource('asia-industry-regional') as import('maplibre-gl').GeoJSONSource|undefined;
    if(source)source.setData(features);
    else{map.addSource('asia-industry-regional',{type:'geojson',data:features});map.addLayer({id:'asia-industry-regional',type:'circle',source:'asia-industry-regional',paint:{'circle-radius':6,'circle-color':['get','color'],'circle-opacity':.9,'circle-stroke-color':'#fff','circle-stroke-width':1.5}});map.addLayer({id:'asia-industry-regional-hit',type:'circle',source:'asia-industry-regional',paint:{'circle-radius':16,'circle-opacity':0}});map.addLayer({id:'asia-industry-regional-selected',type:'circle',source:'asia-industry-regional',paint:{'circle-radius':10,'circle-opacity':0,'circle-stroke-color':'#852d24','circle-stroke-width':3}});}
-   const filter:any=['all',...(topicGroups(topic.id)?[['in',['get','group'],['literal',topicGroups(topic.id)]]]:[]),...(state.place?[['==',['get','country'],state.place]]:[])];
+   const filter:any=['all',...(state.place?[['==',['get','country'],state.place]]:[])];
    for(const id of ['asia-industry-regional','asia-industry-regional-hit']){map.setFilter(id,filter);map.setLayoutProperty(id,'visibility','visible');}
+   map.setPaintProperty?.('asia-industry-regional','circle-opacity',['case',['get','focus'],.9,.28]);
+   map.setPaintProperty?.('asia-industry-regional','circle-stroke-opacity',['case',['get','focus'],1,.35]);
    map.setFilter('asia-industry-regional-selected',['all',filter,['==',['get','id'],state.detail??'']]);map.setLayoutProperty('asia-industry-regional-selected','visibility','visible');
    if(south){
     const canvas=currentMap.getCanvas().getBoundingClientRect();
@@ -206,6 +215,7 @@ export function createAsiaIndustry(root:HTMLElement,config:Config,getState:()=>A
     for(const {label:entry,placement} of layout){
      if(!placement)continue;
      const label=el('button');label.type='button';label.className='asia-industry-regional-label';label.dataset.industrySite=entry.anchorId;label.dataset.industryGroup=entry.group;label.dataset.industryMembers=entry.siteIds.join(',');
+     if(!isFocus(entry.group))label.classList.add('is-muted');
      label.append(el('strong',entry.industry),el('span',entry.place));label.style.setProperty('--site-color',entry.color);label.style.setProperty('--south-label-width',placement.width+'px');
      label.setAttribute('aria-label',entry.industry+' · '+entry.siteIds.map(id=>regionalSites.find(site=>site.id===id)!.name).join('、')+'の説明を開く');label.setAttribute('aria-pressed',String(entry.siteIds.includes(state.detail??'')));
      label.title=entry.industry+' · '+entry.place;label.addEventListener('click',event=>{event.stopPropagation();select(entry.anchorId);});
@@ -225,6 +235,7 @@ export function createAsiaIndustry(root:HTMLElement,config:Config,getState:()=>A
     for(const candidate of placements){const box={left:p.x+candidate.dx,top:p.y+candidate.dy,right:p.x+candidate.dx+150,bottom:p.y+candidate.dy+42};if(canvas.width>0&&(box.left<4||box.right>canvas.width-4||box.top<4||box.bottom>canvas.height-4))continue;if(occupied.some(other=>box.left<other.right+6&&box.right+6>other.left&&box.top<other.bottom+6&&box.bottom+6>other.top))continue;placement=candidate;occupied.push(box);break;}
     if(selected&&!placement)placement=placements[0];
     if(!placement){label.classList.add('is-compact');label.title=site.name;}
+    if(!isFocus(site.group))label.classList.add('is-muted');
     label.style.zIndex=selected?'20':placement?'5':'1';
     siteLabels.push(new Marker({element:label,anchor:placement?.anchor??'center',offset:placement?.offset??[0,0]}).setLngLat(site.point).addTo(map));
    }

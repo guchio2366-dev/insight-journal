@@ -2,7 +2,7 @@ import { layoutNatureLabels, leaderEnd, type Box, type Point, type LabelPlacemen
 import { layoutClimateCodes, type CodePlacement } from './atlas-climate-code-labels';
 import { europeFarmingMapName, type FarmingItem } from './atlas-europe-farming';
 import climateLabels from '../data/atlas/europe/map-labels.json';
-import { europeIndustryMembership, europeIndustryColors, europeIndustryGroupsForSite, europeIndustrySiteLabels, europeIndustrySectorCopy, type EuropeIndustrySector } from './atlas-europe-industry';
+import { europeProcessLinks, europeIndustryMembership, europeIndustryColors, europeIndustryGroupsForSite, europeIndustrySiteLabels, europeIndustrySectorCopy, type EuropeIndustrySector } from './atlas-europe-industry';
 import { europeIndustryMapLabel, europeIndustryLabelClusters, layoutEuropeIndustryLabels } from './atlas-europe-industry-labels';
 
 export const majorClimateCities = ['london','paris','moscow','madrid','rome','athens','lisbon','reykjavik','helsinki'];
@@ -10,7 +10,7 @@ export const majorClimateCities = ['london','paris','moscow','madrid','rome','at
 export const overviewFarmingLabels = ['wheat','barley','maize','potato','sugarbeet','rapeseed','cattle','pig','sheep','chicken','citrus','temperatefruit','vegetables'];
 type Place = { id:string; name:string; coordinates:number[] };
 type Annotation = Place & { kind:'city'|'feature'|'crop'; button:HTMLButtonElement; line:SVGLineElement; dot:SVGCircleElement|SVGPathElement };
-type View = { climate:boolean; crops:boolean; detailed:boolean; city:string; feature?:string; places:Place[]; featureLabelIds?:string[]; farmingIds?:string[]; selectedFarming?:string; emphasizedFeatures?:string[];industrySector?:EuropeIndustrySector;hiddenFeatureIds?:string[] };
+type View = { industryGroup?:string; climate:boolean; crops:boolean; detailed:boolean; city:string; feature?:string; places:Place[]; featureLabelIds?:string[]; farmingIds?:string[]; selectedFarming?:string; emphasizedFeatures?:string[];industrySector?:EuropeIndustrySector;hiddenFeatureIds?:string[] };
 
 /** One screen-space annotation layer is shared by MapLibre and the SVG fallback. */
 export function createEuropeAnnotations(stage:HTMLElement, cities:Place[], features:Place[], getView:()=>View, project:(coordinate:number[])=>Point, select:(kind:'city'|'feature'|'crop', id:string)=>void, farmingItems:FarmingItem[] = [], decorateFeature?:(id:string,button:HTMLButtonElement)=>void, afterLayout?:()=>void) {
@@ -148,8 +148,27 @@ export function createEuropeAnnotations(stage:HTMLElement, cities:Place[], featu
       el.line.style.display=p.leader?'':'none';el.line.setAttribute('x1',String(anchor.x));el.line.setAttribute('y1',String(anchor.y));
       el.line.setAttribute('x2',String(center.x));el.line.setAttribute('y2',String(center.y));
     }
+    drawProcessLinks(view);
     stage.classList.add('has-annotations');
     afterLayout?.();
+  }
+  // Documented process steps between two map places of the chosen industry: an upstream place joined to its processing place.
+  function drawProcessLinks(view:View){
+    svg.querySelectorAll('[data-eu-process-link],[data-eu-process-defs]').forEach(node=>node.remove());
+    const emphasized=new Set(view.emphasizedFeatures??[]);
+    if(!view.industrySector||!view.industryGroup||view.climate||view.crops)return;
+    for(const link of europeProcessLinks){
+      if(!(europeIndustryMembership[link.from]??[]).includes(view.industryGroup as never)||!emphasized.has(link.from)||!emphasized.has(link.to)||(view.hiddenFeatureIds??[]).some(id=>id===link.from||id===link.to))continue;
+      const from=items.find(item=>item.kind==='feature'&&item.id===link.from),to=items.find(item=>item.kind==='feature'&&item.id===link.to);
+      if(!from||!to||from.button.hidden||to.button.hidden)continue;
+      const a=project(from.coordinates),b=project(to.coordinates),dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy)||1,bend=Math.min(36,Math.max(14,length*.3));
+      const cx=(a.x+b.x)/2-dy/length*bend,cy=(a.y+b.y)/2+dx/length*bend,color=getComputedStyle(from.dot).getPropertyValue('--eu-industry-color').trim()||'#55675c';
+      const markerId='eu-process-arrow-'+link.from,defs=create('defs'),marker=create('marker'),head=create('path');defs.dataset.euProcessDefs='';marker.id=markerId;for(const [k,v] of [['viewBox','0 0 8 8'],['refX','7'],['refY','4'],['markerWidth','7'],['markerHeight','7'],['orient','auto']])marker.setAttribute(k,v);head.setAttribute('d','M0 0L8 4L0 8Z');head.setAttribute('fill',color);marker.append(head);defs.append(marker);svg.prepend(defs);
+      const path=create('path'),title=create('title');
+      path.dataset.euProcessLink=link.from+'>'+link.to;path.classList.add('eu-process-link');
+      path.setAttribute('d',`M${a.x} ${a.y}Q${cx} ${cy} ${b.x} ${b.y}`);path.setAttribute('fill','none');path.setAttribute('stroke',color);path.setAttribute('stroke-width','1.8');path.setAttribute('stroke-dasharray','5 3');path.setAttribute('stroke-linecap','round');path.setAttribute('marker-end',`url(#${markerId})`);
+      title.textContent=link.label+'。'+link.evidence;path.append(title);svg.append(path);
+    }
   }
   function refresh(relayout=true){needsLayout ||= relayout;if(pending)return;pending=requestAnimationFrame(()=>{pending=0;const layout=needsLayout;needsLayout=false;draw(layout);});}
   new ResizeObserver(()=>refresh()).observe(stage);

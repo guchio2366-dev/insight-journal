@@ -37,7 +37,12 @@ test('South Asia source, hit targets and compact labels contain only one sector;
    assert(before.length>0);assert(before.length<=14);
    assert.deepEqual(sources.get('asia-industry-regional').data.features.map(f=>f.properties.id),members.map(site=>site.id));
    for(const label of before){assert(members.some(site=>site.id===label.id));assert.equal(label.compact,false);assert.deepEqual(label.point,members.find(site=>site.id===label.id).point);}
-   for(const product of sector.groups){state={...state,topic:product};await controller.show(map);assert.deepEqual(snapshot(),before,product+' preserves the sector label positions');}
+   for(const product of sector.groups){
+    state={...state,topic:product};await controller.show(map);assert.deepEqual(snapshot(),before,product+' preserves the sector label positions');
+    const groupOf=id=>sites.find(site=>site.id===id).group;
+    for(const marker of window.reviewMarkers.filter(marker=>marker.options.element.isConnected)){const element=marker.options.element,members=(element.dataset.industryMembers||element.dataset.industrySite).split(',');assert.equal(element.classList.contains('is-muted'),!members.some(id=>groupOf(id)===product),product+' fades only the other industries');}
+    assert.ok(sources.get('asia-industry-regional').data.features.every(f=>f.properties.focus===(f.properties.group===product)),product+' marks the chosen industry on the map');
+   }
    for(const site of members){
     controller.select(site.id);await controller.show(map);
     assert.equal(state.detail,site.id);assert.deepEqual(state.camera,camera);
