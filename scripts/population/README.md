@@ -1,6 +1,6 @@
 # Population assets
 
-Sources and approved scope: `docs/atlas-population-design-v1.0.md`, `docs/atlas-population-feasibility-v1.0.md` and `docs/atlas-population-religion-culture-v1.2.md`.
+Sources and approved scope: `docs/atlas/fields/population/history/atlas-population-design-v1.0.md`, `docs/atlas/fields/population/history/atlas-population-feasibility-v1.0.md` and `docs/atlas/fields/population/history/atlas-population-religion-culture-v1.2.md`.
 
 The checked-in `.json.gz` files are the static source assets. `npm run build` expands JSON fallback copies and generates the county geometry gzip before Astro copies public files. No data is downloaded at runtime beyond static assets; no external API keys or database are required. County geometry is shared by population, ethnicity and voting. Metro geometry is loaded only on selection and cached for at most two metros.
 

@@ -40,7 +40,7 @@
 
 中間head c4c2068 の通常ログ取得（run 38109982253）は results-receiver.actions.githubusercontent.com がForbidden、PC画像artifact `east-asia-approved-38109982237-1`（artifact ID 11690854404）の通常ダウンロードは productionresultssa16.blob.core.windows.net がForbiddenでした。別経路や画像のログ搬出で迂回していません。
 
-半導体の地図下構成は今回も実装していません。[既存の未承認構成案](east-asia-approved-20261009.md#未承認-地図下半導体だけの構成案) に、設計→ウエハー製造→組立検査、材料・装置、IDM/ファブレス/ファウンドリー/OSAT、売上と設備能力を分けた分母の説明があります。
+半導体の地図下構成は今回も実装していません。[既存の未承認構成案](atlas/regions/asia/east/history/east-asia-approved-20261009.md#未承認-地図下半導体だけの構成案) に、設計→ウエハー製造→組立検査、材料・装置、IDM/ファブレス/ファウンドリー/OSAT、売上と設備能力を分けた分母の説明があります。
 
 
 ## 親から共有されたPC失敗の修正
