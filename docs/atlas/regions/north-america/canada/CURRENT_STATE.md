@@ -4,7 +4,7 @@
 
 ## 範囲
 
-- ページ：`/atlas/north-america/`（カナダ）
+- ページ：`/atlas/north-america/canada/`
 - データ：`src/data/atlas/canada/`、`public/assets/atlas/canada-*`
 
 ## 現在の到達点

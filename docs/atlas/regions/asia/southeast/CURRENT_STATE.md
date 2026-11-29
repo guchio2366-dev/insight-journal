@@ -4,7 +4,7 @@
 
 ## 範囲
 
-- ページ：`/atlas/asia/southeast/`
+- ページ：`/atlas/asia/southeast-asia/`
 - データ：`src/data/atlas/southeast-*`、`public/assets/atlas/southeast-*`
 
 ## 現在の到達点

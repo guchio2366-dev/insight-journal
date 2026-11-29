@@ -4,7 +4,7 @@
 
 ## 範囲
 
-- ページ：`/atlas/north-america/`（メキシコ）
+- ページ：`/atlas/north-america/mexico/`
 - データ：`src/data/atlas/mexico/`、`public/assets/atlas/mexico-*`
 
 ## 現在の到達点

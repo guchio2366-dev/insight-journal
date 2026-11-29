@@ -4,7 +4,7 @@
 
 ## 範囲
 
-- ページ：`/atlas/asia/south-central/`
+- ページ：`/atlas/asia/south-central-asia/`
 - データ：`src/data/atlas/asia-south-central-*`、`public/assets/atlas/south-central-asia-v1`
 
 ## 現在の到達点

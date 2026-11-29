@@ -4,7 +4,7 @@
 
 ## 範囲
 
-- ページ：`/atlas/asia/east/`
+- ページ：`/atlas/asia/east-asia/`
 - データ：`src/data/atlas/east-asia-*`、`public/assets/atlas/east-asia-v1`・`east-asia-v2`
 
 ## 現在の到達点
