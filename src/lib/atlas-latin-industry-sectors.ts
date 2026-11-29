@@ -92,8 +92,31 @@ export function industrySectorScene(state:IndustrySectorState,width=960,height=7
  const scene={frame,k,visible,clusters,labels,overviewLabels,width,height};if(sceneCache.size>=24)sceneCache.delete(sceneCache.keys().next().value!);sceneCache.set(cacheKey,scene);return scene;
 }
 
+/** Process order between industries (upstream → downstream). The same id twice links extraction to processing within one industry. */
+export const latinProcessChains:readonly (readonly [string,string])[]=[['oil-gas','refining'],['iron','steel'],['bauxite','alumina'],['alumina','aluminum'],['lithium','lithium'],['copper','copper'],['shrimp','shrimp']];
+export type LatinProcessLink={from:IndustryMapCluster;to:IndustryMapCluster;upstream:string;downstream:string};
+/** For the chosen industry, join each downstream place to the nearest upstream place in the same country. A line shows process order, not a transport route or trading partner. */
+export function industryProcessLinks(clusters:IndustryMapCluster[],industry:string|null):LatinProcessLink[]{
+ if(!industry)return [];
+ const countries=(c:IndustryMapCluster)=>new Set(c.members.map(s=>s.country));
+ const links:LatinProcessLink[]=[];
+ for(const [upstream,downstream] of latinProcessChains){
+  if(industry!==upstream&&industry!==downstream)continue;
+  const within=upstream===downstream;
+  const from=clusters.filter(c=>c.industry===upstream&&(!within||c.stageKind==='extraction'));
+  const to=clusters.filter(c=>c.industry===downstream&&(!within||c.stageKind==='processing'));
+  for(const target of to){
+   const shared=from.filter(source=>source.id!==target.id&&[...countries(source)].some(country=>countries(target).has(country)));
+   const nearest=shared.sort((a,b)=>distance(a.displayPoint,target.displayPoint)-distance(b.displayPoint,target.displayPoint))[0];
+   if(nearest&&!links.some(link=>link.from.id===nearest.id&&link.to.id===target.id))links.push({from:nearest,to:target,upstream,downstream});
+  }
+ }
+ return links;
+}
+
 export function renderIndustrySectorMap(state:IndustrySectorState,width=960,height=770){
  const scene=industrySectorScene(state,width,height),ids=industryIdsInSector(state.sector);
+ const processLinks=state.single?[]:industryProcessLinks(scene.clusters,state.industry),linked=new Set(processLinks.flatMap(link=>[link.from.id,link.to.id]));
  const shape=latinCountries.map(c=>`<path d="${c.path}" fill="#f2f1e8" stroke="#a6b2ab" stroke-width=".65" fill-rule="evenodd" vector-effect="non-scaling-stroke"/>`).join('');
  const regions=raw.regions.filter(r=>r.industries.some(id=>ids.has(id))).map(r=>{
   const active=!!state.industry&&r.industries.includes(state.industry),color=industryById(state.industry)?.color??'#84958c';
@@ -103,13 +126,21 @@ export function renderIndustrySectorMap(state:IndustrySectorState,width=960,heig
   const[x,y]=c.displayPoint,i=industryById(c.industry)!,selected=c.industry===state.industry,active=c.members.some(s=>s.id===state.site),regional=c.members.every(s=>s.coordinateSource.type==='admin-region-guide'),one=c.members.length===1;
   const radius=one?3.8:5.2,symbol=c.stageKind==='extraction'?`<circle cx="${x}" cy="${y}" r="${radius}"/>`:c.stageKind==='processing'?`<rect x="${x-radius}" y="${y-radius}" width="${radius*2}" height="${radius*2}"/>`:`<path d="M${x} ${y-radius-0.4}l${radius+.4} ${radius+.4}-${radius+.4} ${radius+.4}-${radius+.4}-${radius+.4}Z"/>`;
   const names=c.members.map(s=>s.place+'：'+s.stage).join('／'),caption=industryNameInSector(c.industry,state.sector)+'：'+(one?names:`掲載例${c.members.length}件（${names}）`);
-  return `<g data-lis-cluster="${c.id}" data-lis-industry="${c.industry}" ${one?`data-lis-site="${c.members[0].id}"`:''} data-industry="${c.industry}" data-lis-members="${c.members.map(s=>s.id).join(' ')}" data-source-count="${c.members.length}" data-source-coordinate="${medoid(c.members).coordinates.join(',')}" data-source-coordinates="${esc(JSON.stringify(c.members.map(s=>s.coordinates)))}" data-screen-point="${x.toFixed(3)},${y.toFixed(3)}" tabindex="0" role="button" aria-label="${esc(caption)}" aria-pressed="${selected}" opacity="${state.industry&&!selected?'.30':'1'}"><title>${esc(caption)}</title><circle data-lis-hit cx="${x}" cy="${y}" r="8" fill="transparent" pointer-events="all"/><g fill="${regional||!one?'#fffefa':i.color}" stroke="${regional||!one?i.color:'#fffefa'}" stroke-width="1.2">${symbol}</g>${c.members.length>1?`<text x="${x}" y="${y+2.8}" text-anchor="middle" fill="${industryLabelColor(i.color)}" font-family="sans-serif" font-size="8" pointer-events="none">${c.members.length}</text>`:''}${selected?`<circle cx="${x}" cy="${y}" r="${active?7:5.7}" fill="none" stroke="${i.color}" stroke-width="${active?2:1.3}" pointer-events="none"/>`:''}</g>`;
+  return `<g data-lis-cluster="${c.id}" data-lis-industry="${c.industry}" ${one?`data-lis-site="${c.members[0].id}"`:''} data-industry="${c.industry}" data-lis-members="${c.members.map(s=>s.id).join(' ')}" data-source-count="${c.members.length}" data-source-coordinate="${medoid(c.members).coordinates.join(',')}" data-source-coordinates="${esc(JSON.stringify(c.members.map(s=>s.coordinates)))}" data-screen-point="${x.toFixed(3)},${y.toFixed(3)}" tabindex="0" role="button" aria-label="${esc(caption)}" aria-pressed="${selected}" opacity="${state.industry&&!selected?linked.has(c.id)?'.78':'.30':'1'}" data-process-linked="${linked.has(c.id)&&!selected}"><title>${esc(caption)}</title><circle data-lis-hit cx="${x}" cy="${y}" r="8" fill="transparent" pointer-events="all"/><g fill="${regional||!one?'#fffefa':i.color}" stroke="${regional||!one?i.color:'#fffefa'}" stroke-width="1.2">${symbol}</g>${c.members.length>1?`<text x="${x}" y="${y+2.8}" text-anchor="middle" fill="${industryLabelColor(i.color)}" font-family="sans-serif" font-size="8" pointer-events="none">${c.members.length}</text>`:''}${selected?`<circle cx="${x}" cy="${y}" r="${active?7:5.7}" fill="none" stroke="${i.color}" stroke-width="${active?2:1.3}" pointer-events="none"/>`:''}</g>`;
  }).join('');
+ const linkColor=industryById(state.industry)?.color??'#6d7f74';
+ const linkPaths=processLinks.map(link=>{
+  const [x1,y1]=link.from.displayPoint,[x2,y2]=link.to.displayPoint,dx=x2-x1,dy=y2-y1,length=Math.hypot(dx,dy)||1,bend=Math.min(40,length*.22);
+  const cx=(x1+x2)/2-dy/length*bend,cy=(y1+y2)/2+dx/length*bend;
+  const from=industryNameInSector(link.upstream,state.sector),to=industryNameInSector(link.downstream,state.sector);
+  return `<path data-lis-process-link="${link.from.id}>${link.to.id}" d="M${x1.toFixed(1)} ${y1.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${linkColor}" stroke-width="1.6" stroke-dasharray="5 3" stroke-linecap="round" marker-end="url(#lis-process-arrow)" opacity=".85"><title>${esc(from+'の工程→'+to+'の工程（同じ国の最寄りの掲載地点。輸送経路や取引先ではありません）')}</title></path>`;
+ }).join('');
+ const linkNote=processLinks.length?`<g data-lis-process-note><text x="12" y="${height-12}" font-size="11" font-family="sans-serif" fill="#3d5148" stroke="#fffefa" stroke-width="3" paint-order="stroke">破線の矢印：工程のつながり（採掘・原料 → 加工）。同じ国の最寄りの掲載地点を結んだもので、輸送経路や取引先ではありません。</text></g>`:'';
  const visibleLabels=scene.overviewLabels.filter(label=>!state.single||label.sites.some(id=>scene.visible.some(site=>site.id===id&&site.industry===state.industry)));
  const labels=visibleLabels.map(l=>{
   const color=l.industry?industryLabelColor(industryById(l.industry)!.color):'#425e50',nearX=Math.max(l.x,Math.min(l.anchorX,l.x+l.width)),nearY=Math.max(l.y-l.height,Math.min(l.anchorY,l.y));
   const connector=distance([nearX,nearY],[l.anchorX,l.anchorY])>7?`<path data-lis-leader d="M${l.anchorX} ${l.anchorY}L${nearX} ${nearY}" stroke="#8b9b8d" stroke-width=".6"/>`:'';
   return `<g data-lis-label="${l.id}" data-lis-label-kind="${l.industry?'selected-place':'overview'}" aria-label="${esc(l.text+(l.annotation?' · '+l.annotation:''))}">${connector}<text x="${l.x+4}" y="${l.y-l.height+l.fontSize+3}" font-size="${l.fontSize}" font-family="sans-serif" font-weight="600" fill="${color}" stroke="#fffefa" stroke-width="2.5" paint-order="stroke" stroke-linejoin="round">${esc(l.text)}${l.annotation?`<tspan x="${l.x+4}" y="${l.y-3}" font-size="11" font-weight="400">${esc(l.annotation)}</tspan>`:''}</text></g>`;
  }).join('');
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" class="latin-sector-map" data-lis-svg data-lis-map-sector="${state.sector}" role="group" aria-label="中南米の${esc(raw.sectors.find(s=>s.id===state.sector)!.label)}、この分野の工程と立地例"><g transform="matrix(${scene.k} 0 0 ${scene.k} ${-scene.frame[0]*scene.k} ${-scene.frame[1]*scene.k})" aria-hidden="true">${shape}<g data-lis-regions>${regions}</g></g><g data-lis-marks>${marks}</g><g data-lis-labels pointer-events="none">${labels}</g></svg>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" class="latin-sector-map" data-lis-svg data-lis-map-sector="${state.sector}" role="group" aria-label="中南米の${esc(raw.sectors.find(s=>s.id===state.sector)!.label)}、この分野の工程と立地例"><g transform="matrix(${scene.k} 0 0 ${scene.k} ${-scene.frame[0]*scene.k} ${-scene.frame[1]*scene.k})" aria-hidden="true">${shape}<g data-lis-regions>${regions}</g></g><defs><marker id="lis-process-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="${linkColor}"/></marker></defs><g data-lis-process-links pointer-events="none">${linkPaths}</g><g data-lis-marks>${marks}</g><g data-lis-labels pointer-events="none">${labels}</g>${linkNote}</svg>`;
 }

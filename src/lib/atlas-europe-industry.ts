@@ -52,3 +52,9 @@ export const europeIndustryServiceSources:Record<string,{url:string;label:string
  rotterdam:{url:'https://www.portofrotterdam.com/en/logistics',label:'ロッテルダム港：物流・内陸接続',body:'北海の海港に船舶輸送、鉄道・内陸水運、保管・積替えの機能が集まります。港の設備と内陸交通が貨物をつなぎます。製造業の化学工程と区別し、点や線から取扱量は推定しません。'},
  hamburg:{url:'https://www.hamburg-port-authority.de/en/',label:'Hamburg Port Authority：港湾・鉄道・道路',body:'ハンブルク港では水路、港湾鉄道、道路の施設を介して貨物輸送・港湾管理が集まります。航空機を製造する拠点と同じ都市圏ですが、ここでは海港と内陸交通のサービス機能を読みます。'},
 };
+
+/** Process links shown only when both places belong to the chosen industry. Each pair is a documented step, not an inferred route. */
+export const europeProcessLinks:readonly {from:string;to:string;label:string;evidence:string}[]=[
+  {from:'ormen',to:'nyhamna',label:'ガス田 → 陸上のガス処理基地',evidence:'オルメン・ランゲの天然ガスは既設の海底パイプラインでニューハムナへ送られ、処理されます。'},
+  {from:'lubin',to:'glogow',label:'銅の採鉱 → 製錬・精製',evidence:'KGHMはルビン周辺の鉱山で採った銅精鉱を、グウォグフの製錬所で電気銅へ加工します。'},
+];

@@ -62,3 +62,13 @@ test('industry category, underscore site IDs and solo distribution survive compa
  const restored=europeNamedReturnUrl(next,saved);assert.equal(restored.searchParams.get('industryGroup'),'金融・保険');assert.equal(restored.searchParams.get('industryOnly'),'1');
  assert.equal(readEuropeState('?layer=hubs&feature=rotterdam',countries,[],'hubs').industrySector,'manufacturing');
 });
+
+test('Process links join only documented upstream and processing places of the same industry and sector',async()=>{
+ const {europeProcessLinks,europeIndustryMembership}=await import('../../src/lib/atlas-europe-industry.ts');
+ assert.ok(europeProcessLinks.length>=2);
+ for(const link of europeProcessLinks){
+  const shared=(europeIndustryMembership[link.from]??[]).filter(group=>(europeIndustryMembership[link.to]??[]).includes(group));
+  assert.ok(shared.length>0,link.from+'→'+link.to+' share an industry group');
+  assert.ok(link.label.includes('→')&&link.evidence.length>10,'each link states its step and evidence');
+ }
+});

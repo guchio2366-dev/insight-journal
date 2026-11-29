@@ -41,7 +41,7 @@ export function renderAfricaIndustry(root:HTMLElement,state:State){
  for(const {site,point:[px,py]}of points){
   const role=roleFor(site),definition=africaSectorIndustryById(role.industry)!,[x,y]=[px/scale,py/scale],isActive=active(site),color=definition.color;
   const peers=points.filter(row=>row.point[0]===px&&row.point[1]===py),index=peers.findIndex(row=>row.site.id===site.id),radius=peers.length>1?5+3*(peers.length-1-index):5;
-  const group=svg('g',{'data-africa-industry-location':site.id,'data-industry':role.industry,'data-stage':role.stage,'data-geographic-scope':site.geographicScope??'region',tabindex:displayed(site)?0:-1,role:'button','aria-label':`${definition.label} · ${site.label} · ${role.stage}を読む`,'aria-pressed':String(isActive),class:'africa-industry-hit',opacity:industry&&!isActive?.6:1});
+  const group=svg('g',{'data-africa-industry-location':site.id,'data-industry':role.industry,'data-stage':role.stage,'data-geographic-scope':site.geographicScope??'region',tabindex:displayed(site)?0:-1,role:'button','aria-label':`${definition.label} · ${site.label} · ${role.stage}を読む`,'aria-pressed':String(isActive),class:'africa-industry-hit',opacity:industry&&!isActive?.3:1});
   if(!displayed(site))group.style.display='none';
   const attrs=/採掘/.test(role.stage)?{cx:x,cy:y,r:radius/scale}:{x:x-radius/scale,y:y-radius/scale,width:2*radius/scale,height:2*radius/scale};
   group.append(svg(/採掘/.test(role.stage)?'circle':'rect',{...attrs,'data-africa-industry-point':site.id,fill:peers.length>1&&index<peers.length-1?'none':color,stroke:peers.length>1&&index<peers.length-1?color:'#fffdf8','stroke-width':1.6,'stroke-dasharray':site.status==='production'?'':'3 2','vector-effect':'non-scaling-stroke','pointer-events':'visiblePainted'}));
@@ -64,7 +64,8 @@ export function renderAfricaIndustry(root:HTMLElement,state:State){
   if(!box){label.remove();omitted++;continue;}occupied.push(box);
   if(state.industryOnly&&industry&&!group.points.some(row=>roleFor(row.site).industry===industry.id)){label.remove();continue;}
   if(state.industryOnly&&industry)label.textContent=industry.label+' · '+group.name.split(' · ').slice(1).join(' · ');
-  const holder=svg('g',{'data-africa-industry-annotation':group.key,'data-sites':group.points.map(row=>row.site.id).join(','),'data-layout-box':box.join(','),role:'note','aria-label':group.name,'pointer-events':'none'});
+  const focused=!industry||group.points.some(row=>roleFor(row.site).industry===industry.id);
+  const holder=svg('g',{opacity:focused?1:.35,'data-industry-focus':String(focused),'data-africa-industry-annotation':group.key,'data-sites':group.points.map(row=>row.site.id).join(','),'data-layout-box':box.join(','),role:'note','aria-label':group.name,'pointer-events':'none'});
   const nearest=group.points.map(row=>{const [x,y]=row.point,end=[Math.max(box[0],Math.min(box[2],x)),Math.max(box[1],Math.min(box[3],y))];return {row,end,distance:Math.hypot(x-end[0],y-end[1])};}).sort((a,b)=>a.distance-b.distance)[0];
   if(nearest.distance>7)holder.append(svg('line',{x1:nearest.row.point[0]/scale,y1:nearest.row.point[1]/scale,x2:nearest.end[0]/scale,y2:nearest.end[1]/scale,stroke:group.color,'stroke-width':.7,'vector-effect':'non-scaling-stroke','data-africa-industry-leader':nearest.row.site.id}));
   for(const {site}of group.points)pointGroups.get(site.id)!.setAttribute('data-label-visible','true');

@@ -61,3 +61,22 @@ test('Central and South scopes use countries and each map has only its own displ
  assert.ok(lib.sectorSitesForScope('services','central').some(s=>s.id==='panama-canal'));assert.ok(!lib.sectorSitesForScope('services','south').some(s=>s.id==='panama-canal'));
  for(const sector of data.sectors)for(const scope of ['all','south','central']){const scene=lib.industrySectorScene({...initial,sector:sector.id,scope});const expected=new Set(lib.sectorSitesForScope(sector.id,scope).map(s=>s.id));assert.ok(scene.clusters.every(c=>c.members.every(s=>expected.has(s.id))));}
 });
+
+test('Choosing an industry joins its upstream and downstream places in the same country and keeps them readable',()=>{
+ for(const industry of ['oil-gas','refining']){
+  const state={...initial,industry},scene=lib.industrySectorScene(state),links=lib.industryProcessLinks(scene.clusters,industry);
+  assert.ok(links.length>0,industry+' has a process link');
+  for(const link of links){
+   assert.equal(link.upstream,'oil-gas');assert.equal(link.downstream,'refining');
+   const countries=new Set(link.from.members.map(site=>site.country));assert.ok(link.to.members.some(site=>countries.has(site.country)),'links stay inside one country');
+  }
+  const svg=lib.renderIndustrySectorMap(state);
+  assert.equal((svg.match(/data-lis-process-link=/g)??[]).length,links.length);
+  assert.match(svg,/data-lis-process-note/);
+  for(const link of links)for(const id of [link.from.id,link.to.id]){const mark=svg.match(new RegExp(`<g data-lis-cluster="${id.replace(/[+]/g,'\\+')}"[^>]*>`))[0];assert.doesNotMatch(mark,/opacity="\.30"/,'a linked place is not faded with the unrelated ones');}
+ }
+ const copper=lib.industryProcessLinks(lib.industrySectorScene({...initial,industry:'copper'}).clusters,'copper');
+ assert.equal(copper.length,0,'Chilean mines are not joined to the Peruvian plant');
+ assert.equal(lib.industryProcessLinks(lib.industrySectorScene(initial).clusters,null).length,0);
+ assert.doesNotMatch(lib.renderIndustrySectorMap({...initial,industry:'oil-gas',single:true}),/data-lis-process-link=/);
+});
