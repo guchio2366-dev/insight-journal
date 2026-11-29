@@ -31,6 +31,8 @@ export function createAsiaIndustry(root:HTMLElement,config:Config,getState:()=>A
  const southSector=(topic:string)=>southIndustrySectors.find(sector=>sector.id===topic||sector.groups.includes(topic as never))??southIndustrySectors[0];
  const topicGroups=(topic:string)=>south?southSector(topic).groups:southIndustryGroups(topic)??(topic==='sc-overview'?null:[topic]);
  const matchingRegionalGroup=(topic:string,group:string)=>south?topicGroups(topic)!.includes(group as never):topic==='sc-overview'||topic===group||!!southIndustryGroups(topic)?.includes(group as never);
+ // Outside South Asia a single chosen industry also shows, faded, the other industries of its sector; those places stay selectable.
+ const sectorPeer=(topic:string,group:string)=>!south&&topic!=='sc-overview'&&!southIndustryGroups(topic)&&topic!==group&&!!southIndustrySectors.find(sector=>sector.groups.includes(topic as never))?.groups.includes(group as never);
  const southReading=config.focusId==='south-asia'?createSouthIndustryReading(root,regionalGroups as SouthIndustryGroup[],regionalSites as SouthIndustrySite[],regionalOverview,select):null;
  const keepEastDistribution=(t:ReturnType<typeof current>)=>isEastIndustryRegion(region)&&(t.kind==='national'||t.kind==='steel');
  const mapValues=(t:ReturnType<typeof current>)=>keepEastDistribution(t)?industryValues(t,data!,national!,industryScopeCountries(region,null)):scopedValues(t);
@@ -74,7 +76,7 @@ export function createAsiaIndustry(root:HTMLElement,config:Config,getState:()=>A
  }
  function select(id:string){
   const state=getState(),t=current(),record=t.kind==='admin'?data?.admin.find(a=>a.id===id):data?.power.find(p=>p.id===id);
-  if(t.kind==='regional'){const site=regionalSites.find(s=>s.id===id&&matchingRegionalGroup(t.id,s.group)&&(!state.place||s.country===state.place));navigate({...state,topic:south&&site?site.group:state.topic,detail:site?.id??null,point:site?.point??null,place:state.place,story:null,camera:camera()},false);return;}
+  if(t.kind==='regional'){const site=regionalSites.find(s=>s.id===id&&(matchingRegionalGroup(t.id,s.group)||sectorPeer(t.id,s.group))&&(!state.place||s.country===state.place));navigate({...state,topic:site&&(south||sectorPeer(t.id,site.group))?site.group:state.topic,detail:site?.id??null,point:site?.point??null,place:state.place,story:null,camera:camera()},false);return;}
   if(!record){navigate({...state,detail:null,point:null,camera:camera()},false);return;}
   navigate(normalizeIndustryState(region,{...state,detail:record.id,place:record.country,point:record.point??null,city:null,camera:null},data));
  }
