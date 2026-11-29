@@ -49,17 +49,17 @@
 | PR | 保存済み受入・不足記録 |
 |---|---|
 |332|[Canada implementation](../../../data-source/atlas/canada/followup-20261012/implementation.json)、[remaining-items](../../../data-source/atlas/canada/followup-20261013/remaining-items.json)|
-|333|[産業3分野](../../atlas-mexico-industry-three-sectors-20261012.md)、[農業三列の原表](../../reviews/mexico-agriculture-three-column-status-20261013.md)|
-|334|[地域修正・林業加工](../../atlas/latin-review-revisions-20261012.md)、[産業三分野](../../atlas/latin-industry-sectors-20261012.md)|
+|333|[産業3分野](../../atlas/regions/north-america/mexico/history/atlas-mexico-industry-three-sectors-20261012.md)、[農業三列の原表](../../reviews/mexico-agriculture-three-column-status-20261013.md)|
+|334|[地域修正・林業加工](../../atlas/regions/latin-america/history/latin-review-revisions-20261012.md)、[産業三分野](../../atlas/regions/latin-america/history/latin-industry-sectors-20261012.md)|
 |335|[欧州継続点検・最小入力](../../review/europe-2026-10-13/README.md)、[産業](../../review/europe-industry-2026-10-12/README.md)|
-|336|[9＋9受入](../../oceania-russia-ux-refresh-acceptance-20261012.md)、[作物帯とNZ加工](../../oceania-crop-belts-nz-processing-20261013.md)|
-|337|[第三弾](../../atlas-africa-third-review-20261012.md)、[残件台帳](../../atlas-africa-remaining-20261013.md)|
+|336|[9＋9受入](../../atlas/regions/russia/history/oceania-russia-ux-refresh-acceptance-20261012.md)、[作物帯とNZ加工](../../atlas/regions/oceania/history/oceania-crop-belts-nz-processing-20261013.md)|
+|337|[第三弾](../../atlas/regions/africa/history/atlas-africa-third-review-20261012.md)、[残件台帳](../../atlas/regions/africa/history/atlas-africa-remaining-20261013.md)|
 |338|[第四レビュー](../southeast-asia-fourth-review-20261012.md)、[民族・米原表](../southeast-asia-ethnicity-trade-audit-20261013.md)|
 |339|[家畜生成](../../../data-source/atlas/south-central-asia/south-livestock-generation.md)、[社会原資料監査](../../../data-source/atlas/south-central-asia/south-subnational-social-audit-20261013.md)|
 |340|[第二段](../../../data-source/atlas/south-central-asia/central-second-pass.md)、[社会原資料監査](../../../data-source/atlas/south-central-asia/central-subnational-social-audit-20261013.md)|
-|341|[地域・産業](../../east-asia-second-feedback-20261012.md)、[食料・木材残件](../../east-asia-food-wood-residuals-20261013.md)|
-|342|[地図と地方](../../japan-layout-review-2026-10-12.md)、[農業数量監査](../../japan-agriculture-regional-2026-10-13.md)|
-|343|[宗教原資料](../../atlas-west-asia-religion-source-review-20261013.md)、元PR本文の最終受入|
+|341|[地域・産業](../../atlas/regions/asia/east/history/east-asia-second-feedback-20261012.md)、[食料・木材残件](../../atlas/regions/asia/east/history/east-asia-food-wood-residuals-20261013.md)|
+|342|[地図と地方](../../atlas/regions/japan/history/japan-layout-review-2026-10-12.md)、[農業数量監査](../../atlas/regions/japan/history/japan-agriculture-regional-2026-10-13.md)|
+|343|[宗教原資料](../../atlas/regions/west-asia/history/atlas-west-asia-religion-source-review-20261013.md)、元PR本文の最終受入|
 
 workspace、基点、固定headの全Git treeに`AGENTS.md`／`.agents/skills`がなかった。不存在を以前の未保存作業の不存在とは扱わない。利用可能な [testing-data-visualizations SKILL.md](skill://Plugin_40dab999fe9c8191bbc2f550371692fc/testing-data-visualizations/SKILL.md) を検証設計に適用。新規レイアウト提案や生成画像による再設計は対象外。
 
@@ -112,6 +112,6 @@ workspace、基点、固定headの全Git treeに`AGENTS.md`／`.agents/skills`�
 
 上の初期固定を保持した後、親からremote一致・全5CI成功・限定受入の確認と追加統合の指示を受領した。追加headは **`662018adad9428a0096acae9126e6bb0771d75f1`**。`49ebae11`→`662018ad`の8ファイル差分だけを追加し、他11headの更新は取り込んでいない。
 
-4作物名の位置を、保存した収穫面積格子の最大4近傍連続群と13×13近傍集積の最大候補へ更新。分析窓、国土マスク、8近傍感度、旧セル比較・群量・格子footprint・地図縮尺を元台帳に保持し、孤立した正値セルを主要集積の代用にしない。原分布・数量・有効0／欠測、加工案内、他の固定変更を保持する。詳細は [集積選定の受入記録](../../oceania-crop-belts-nz-processing-20261013.md) と [選定診断](../../oceania-crop-belt-selection-20261013.json)。格子モデル内のラベル選定であり、実農場境界や全国順位・現在の観測を完成させたものではない。
+4作物名の位置を、保存した収穫面積格子の最大4近傍連続群と13×13近傍集積の最大候補へ更新。分析窓、国土マスク、8近傍感度、旧セル比較・群量・格子footprint・地図縮尺を元台帳に保持し、孤立した正値セルを主要集積の代用にしない。原分布・数量・有効0／欠測、加工案内、他の固定変更を保持する。詳細は [集積選定の受入記録](../../atlas/regions/oceania/history/oceania-crop-belts-nz-processing-20261013.md) と [選定診断](../../oceania-crop-belt-selection-20261013.json)。格子モデル内のラベル選定であり、実農場境界や全国順位・現在の観測を完成させたものではない。
 
 `3883e997`の追検査でAfricaとJapanのsandbox付きPC CIは成功した。一方、OceaniaのUX試験はNZ案内名の境界検査で停止し、先行headでは同じUX試験が成功していた。controllerにはResizeObserverによる再描画があり、旧検査は2つの名前集合と地図枠を別々のawaitで測っていた。最終検査ではfonts／描画フレームを待ち、すべての矩形を一つのDOM評価で測定する。元の厳密な包含・衝突条件を保持し、さらに幅高さが正であることと失敗時の実座標を記録する。これを製品の新配置変更や未計測の原因断定とは扱わない。662018adを含む最終統合headで再検査する。

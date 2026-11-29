@@ -39,9 +39,9 @@
 
 ## 出典・取得障害と見込み
 
-- [農林業：10採用と6次点、資料・契約](../../japan-agriculture-v2-source-review.md)
+- [農林業：10採用と6次点、資料・契約](../../atlas/regions/japan/history/japan-agriculture-v2-source-review.md)
 - [自然：原資料・粒度・mask・再生成](../../data/japan-nature-v2/README.md) / [全画素検証](../../data/japan-nature-v2/validation.json)
-- [人口：原表・統計範囲・細格子の取得障害](../../atlas-japan-population-v2.md)
+- [人口：原表・統計範囲・細格子の取得障害](../../atlas/regions/japan/history/atlas-japan-population-v2.md)
 
 通常HTTPSの403で停止した正確な資料URLと、採用できた公的代替・既存資料を各文書に保存。回避・追加費用・権限拡大・新規API契約はありません。各画面に未整備を明示し、全分野完成とは扱いません。
 
