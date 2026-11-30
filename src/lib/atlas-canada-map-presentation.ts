@@ -2,7 +2,7 @@ import {projectCanadaLandform} from './atlas-canada-landform-map.ts';
 /** Legacy URLs and archived affine geometry keep their original coordinate contract. */
 export const projectCanadaMap=projectCanadaLandform;
 /** Camera extent only: source projections and thematic coordinates stay unchanged. */
-export const canadaSouthernBounds:[[number,number],[number,number]]=[[-134,40.7],[-50,65.5]];
+export const canadaSouthernBounds:[[number,number],[number,number]]=[[-134,40.7],[-50,66.7]];
 export function canadaSouthernFrame(ratio=1.85):number[]{
  const northwest=projectCanadaMap([canadaSouthernBounds[0][0],canadaSouthernBounds[1][1]]),southeast=projectCanadaMap([canadaSouthernBounds[1][0],canadaSouthernBounds[0][1]]);
  const width=Math.max(southeast[0]-northwest[0]+20,(southeast[1]-northwest[1]+20)*ratio),height=width/ratio;
