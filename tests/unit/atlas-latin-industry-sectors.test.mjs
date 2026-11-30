@@ -71,12 +71,19 @@ test('Choosing an industry joins its upstream and downstream places in the same 
    const countries=new Set(link.from.members.map(site=>site.country));assert.ok(link.to.members.some(site=>countries.has(site.country)),'links stay inside one country');
   }
   const svg=lib.renderIndustrySectorMap(state);
-  assert.equal((svg.match(/data-lis-process-link=/g)??[]).length,links.length);
-  assert.match(svg,/data-lis-process-note/);
+  const numbers=lib.processStepNumbers(links);
+  assert.equal((svg.match(/data-lis-process-badge=/g)??[]).length,numbers.size,'every linked place gets one numbered badge');
+  for(const link of links){assert.ok(numbers.get(link.from.id)<numbers.get(link.to.id),'the upstream place is numbered before the processing place');}
+  const steps=lib.industryProcessSteps(state);
+  assert.equal(steps.length,links.length,'the reader lists every step shown on the map');
+  for(const step of steps){assert.equal(step.from.number,1);assert.equal(step.to.number,2);assert.ok(step.from.places.length&&step.to.places.length);}
   for(const link of links)for(const id of [link.from.id,link.to.id]){const mark=svg.match(new RegExp(`<g data-lis-cluster="${id.replace(/[+]/g,'\\+')}"[^>]*>`))[0];assert.doesNotMatch(mark,/opacity="\.30"/,'a linked place is not faded with the unrelated ones');}
  }
  const copper=lib.industryProcessLinks(lib.industrySectorScene({...initial,industry:'copper'}).clusters,'copper');
  assert.equal(copper.length,0,'Chilean mines are not joined to the Peruvian plant');
  assert.equal(lib.industryProcessLinks(lib.industrySectorScene(initial).clusters,null).length,0);
- assert.doesNotMatch(lib.renderIndustrySectorMap({...initial,industry:'oil-gas',single:true}),/data-lis-process-link=/);
+ assert.doesNotMatch(lib.renderIndustrySectorMap({...initial,industry:'oil-gas',single:true}),/data-lis-process-badge=/);
+ assert.equal(lib.industryProcessSteps({...initial,industry:'oil-gas',single:true}).length,0);
+ const aluminaLinks=lib.industryProcessLinks(lib.industrySectorScene({...initial,industry:'alumina'}).clusters,'alumina'),aluminaNumbers=lib.processStepNumbers(aluminaLinks);
+ for(const link of aluminaLinks){const expected={bauxite:1,alumina:2,aluminum:3};assert.equal(aluminaNumbers.get(link.from.id),expected[link.upstream]);assert.equal(aluminaNumbers.get(link.to.id),expected[link.downstream],'bauxite, alumina and aluminum keep their chain order');}
 });

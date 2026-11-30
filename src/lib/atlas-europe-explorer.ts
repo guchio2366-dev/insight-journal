@@ -21,7 +21,7 @@ import { europeDrainageBasins, europeDrainageBasinByIndex, europeDrainageIndexFo
 import mainBasinOverview from '../../public/assets/atlas/europe/drainage-v1/main-basin-overview-manifest.json' with {type:'json'};
 import drainageManifest from '../../public/assets/atlas/europe/drainage-v1/manifest.json' with {type:'json'};
 import { readEuropeFarmingFocus, writeEuropeFarmingFocus } from '../data/atlas/europe/farming-water-comparisons';
-import { europeIndustryGroupReading, europeIndustryMatches, europeIndustrySectorCopy, europeIndustryInSector, europeIndustryGroupsForSite, europeIndustrySiteRelations, europeIndustryServiceSources, normaliseEuropeIndustrySector, isEuropeIndustryCountry, normaliseEuropeIndustryGroup } from './atlas-europe-industry';
+import { europeProcessLinks, europeIndustryMembership, europeIndustrySiteLabels, europeIndustryGroupReading, europeIndustryMatches, europeIndustrySectorCopy, europeIndustryInSector, europeIndustryGroupsForSite, europeIndustrySiteRelations, europeIndustryServiceSources, normaliseEuropeIndustrySector, isEuropeIndustryCountry, normaliseEuropeIndustryGroup } from './atlas-europe-industry';
 import { createEuropeFarmingStatistics } from '../scripts/atlas-europe-farming-statistics';
 import { createEuropeCultureOverview, europeCultureOverviewPlaces } from './atlas-europe-culture-overview';
 import { europeReligionRegionalEvidence } from '../data/atlas/europe/religion-regional-evidence';
@@ -532,6 +532,22 @@ export async function initEuropeAtlas() {
     const single=query<HTMLButtonElement>('[data-eu-single]');single.hidden=layer.id==='hubs'?!state.industryGroup||!!state.industryOnly:!farm.item||farm.single;
     single.textContent=layer.id==='hubs'&&state.industryGroup?`${state.industryGroup}のみの表示に切り替える`:farm.item?`${farm.item.name}のみの表示に切り替える`:'';
     query<HTMLElement>('[data-eu-return-multi]').hidden=layer.id==='hubs'?!state.industryOnly:!farm.single;
+    // Process steps of the chosen industry group, listed in the reader; the map marks the same places ①②.
+    const chain=query<HTMLElement>('[data-eu-process-chain]');
+    const chainLinks=layer.id==='hubs'&&state.industryGroup?europeProcessLinks.filter(link=>(europeIndustryMembership[link.from]??[]).includes(state.industryGroup!)&&europeIndustryInSector(link.from,industrySector())&&europeIndustryInSector(link.to,industrySector())):[];
+    chain.hidden=!chainLinks.length;chain.replaceChildren();
+    if(chainLinks.length){
+      const heading=document.createElement('h3');heading.className='eu-reader-section-label';heading.textContent='工程のつながり';chain.append(heading);
+      const step=(id:string,mark:string)=>{const button=document.createElement('button');button.type='button';button.dataset.euProcessPlace=id;button.setAttribute('aria-pressed',String(state.feature===id));button.textContent=`${mark} ${europeIndustrySiteLabels[id]??''}｜${config.readings.find(r=>r.id===id)?.name??id}`;button.addEventListener('click',()=>selectFeature(id));return button;};
+      for(const link of chainLinks){
+        const row=document.createElement('div'),arrow=document.createElement('span'),evidence=document.createElement('p');
+        row.className='eu-process-row';row.dataset.euProcessRow=link.from+'>'+link.to;
+        arrow.className='eu-process-arrow';arrow.textContent='→';arrow.setAttribute('aria-label','から');
+        evidence.className='eu-process-evidence';evidence.textContent=link.evidence;
+        row.append(step(link.from,'①'),arrow,step(link.to,'②'),evidence);chain.append(row);
+      }
+      const caveat=document.createElement('p');caveat.className='eu-data-note';caveat.textContent='地図上の①②は同じ番号の場所です。工程の順番を示し、輸送経路や取引量は表しません。';chain.append(caveat);
+    }
     query<HTMLElement>('[data-eu-climate-statistics]').hidden=!climateReader()||!state.city;
     query<HTMLElement>('[data-eu-farming-statistics]').hidden=layer.field!=='agriculture';
     query<HTMLElement>('[data-eu-industry-statistics]').hidden=layer.field!=='industry';

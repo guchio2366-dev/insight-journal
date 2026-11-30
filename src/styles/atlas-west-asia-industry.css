@@ -1,8 +1,5 @@
 .west-industry [hidden]{display:none!important}
 .west-industry{font-family:var(--sans);min-width:0}
-.wi-region-links{display:flex;gap:10px;flex-wrap:wrap;font-size:12px}
-.wi-country-control{display:flex;align-items:center;gap:6px;font-size:12px;margin-left:auto}
-.wi-country-control select{max-width:180px;min-height:34px}
 .wi-guide{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;line-height:1.5;margin:7px 0}
 .wi-guide>span{margin-right:auto}
 .atlas-desktop-shell .west-industry[data-field] .atlas-primary-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:20px;align-items:start}
@@ -75,3 +72,19 @@
 @media(max-width:1199px){.atlas-desktop-shell .west-industry[data-field] .atlas-primary-grid{grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:14px}.wi-reading h2{font-size:20px}.wi-reading p{font-size:13px}.wi-stat-cards,.wi-stat-overview{gap:12px}}
 @media(max-width:959px){.atlas-desktop-shell .west-industry[data-field] .atlas-primary-grid{grid-template-columns:1fr}.wi-reading{padding-top:10px}.wi-stat-cards,.wi-stat-overview{grid-template-columns:1fr}.wi-stat-cards>section+section,.wi-stat-overview>section+section{border-left:0;border-top:1px solid #d6dfd0;padding:12px 0 0}.wi-country-control{margin-left:0}.wi-region-links{font-size:11px}.wi-region-links a{padding:4px}.wi-reading p{font-size:14px}.wi-map-annotation strong{font-size:11px;line-height:12px}.wi-map-annotation small{font-size:9px;line-height:12px}.wi-industry-picker button{min-height:36px}.wi-guide>span{display:none}}
 @media(prefers-reduced-motion:reduce){.wi-country{transition:none}}
+
+/* Same region switcher as the other West Asia field pages (atlas-west-asia.css), so the industry page does not fall back to small text links. */
+.west-regional-navigation{margin-top:12px;margin-bottom:18px}
+.west-region-links{display:flex;flex-wrap:wrap;gap:6px}
+.west-region-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 15px;border:1px solid var(--rule);background:var(--white);font-size:14px;text-decoration:none}
+.west-region-links a[aria-current]{color:#fff;background:#162638;border-color:#162638}
+.west-region-country{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:13px}
+.west-region-country select{min-height:40px;max-width:100%;min-width:0;padding:7px 10px;background:#fffef8;border:1px solid #b8c5bd;border-radius:3px;font:inherit;color:#253e46}
+@media(min-width:960px){
+ .west-regional-navigation{display:flex!important;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px!important}
+ .west-region-links{flex-wrap:nowrap;gap:4px;min-width:0}
+ .west-region-links a{min-height:34px;padding:5px 9px;font-size:12px;white-space:nowrap}
+ .west-region-country{flex:none;margin-top:0;font-size:12px}
+ .west-region-country select{min-height:34px;padding:4px 8px;font-size:12px}
+}
+.west-regional-navigation :focus-visible{outline:3px solid #ad5232;outline-offset:2px}
