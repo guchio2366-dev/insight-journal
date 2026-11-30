@@ -534,7 +534,7 @@ export async function initEuropeAtlas() {
     query<HTMLElement>('[data-eu-return-multi]').hidden=layer.id==='hubs'?!state.industryOnly:!farm.single;
     // Process steps of the chosen industry group, listed in the reader; the map marks the same places ①②.
     const chain=query<HTMLElement>('[data-eu-process-chain]');
-    const chainLinks=layer.id==='hubs'&&state.industryGroup?europeProcessLinks.filter(link=>(europeIndustryMembership[link.from]??[]).includes(state.industryGroup!)):[];
+    const chainLinks=layer.id==='hubs'&&state.industryGroup?europeProcessLinks.filter(link=>(europeIndustryMembership[link.from]??[]).includes(state.industryGroup!)&&europeIndustryInSector(link.from,industrySector())&&europeIndustryInSector(link.to,industrySector())):[];
     chain.hidden=!chainLinks.length;chain.replaceChildren();
     if(chainLinks.length){
       const heading=document.createElement('h3');heading.className='eu-reader-section-label';heading.textContent='工程のつながり';chain.append(heading);
