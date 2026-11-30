@@ -134,3 +134,24 @@ test('Latin news location actions reject missing or out-of-region coordinates an
     const url=new URL(window.location.href);assert.equal(url.searchParams.get('map'),'-60,0,4');assert.equal(url.searchParams.get('crop'),'soyb');assert.equal(moves,1);
   }finally{await window.happyDOM.close();}
 });
+
+test('the news tab opens and closes the drawer, and ?news=slug opens that article in it',async()=>{
+  const window=new Window({url:'https://example.test/atlas/asia/south-asia/overview/?news=sample'});
+  try{
+    window.document.body.innerHTML=`<div data-atlas-shell><button data-news-toggle aria-expanded="false"></button><aside data-news-rail data-news-region="south-central-asia"><header><h2 tabindex="-1">ニュース</h2><button data-news-drawer-close></button></header><div data-news-list><a href="/articles/sample/" data-news-open="sample">Sample</a></div><section data-news-reader hidden><button data-news-close>Back</button><div data-news-body></div></section><template data-news-template="sample"><h2 tabindex="-1">Sample</h2></template></aside></div>`;
+    const api=window.eval(bundle.outputFiles[0].text+'; NewsTest;'),q=s=>window.document.querySelector(s);
+    api.initAtlasNews(q('[data-news-rail]'));
+    assert.equal(q('[data-atlas-shell]').classList.contains('is-news-open'),true,'the article link opens the drawer');
+    assert.equal(q('[data-news-reader]').hidden,false,'with the requested article');
+    assert.equal(q('[data-news-toggle]').getAttribute('aria-expanded'),'true');
+    q('[data-news-close]').click();
+    assert.equal(new URL(window.location.href).searchParams.get('news'),null,'returning to the list clears the article from the URL');
+    q('[data-news-drawer-close]').click();
+    assert.equal(q('[data-atlas-shell]').classList.contains('is-news-open'),false);
+    assert.equal(q('[data-news-toggle]').getAttribute('aria-expanded'),'false');
+    q('[data-news-toggle]').click();
+    assert.equal(q('[data-atlas-shell]').classList.contains('is-news-open'),true,'the tab reopens the drawer');
+    q('[data-news-rail]').dispatchEvent(new window.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+    assert.equal(q('[data-atlas-shell]').classList.contains('is-news-open'),false,'Escape closes the drawer');
+  }finally{await window.happyDOM.close();}
+});

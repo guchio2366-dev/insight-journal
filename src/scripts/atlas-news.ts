@@ -27,7 +27,22 @@ export function initAtlasNews(rail: HTMLElement) {
   const reader = rail.querySelector<HTMLElement>('[data-news-reader]')!;
   const body = rail.querySelector<HTMLElement>('[data-news-body]')!;
   let opener: HTMLElement | null = null;
+  // PC drawer: a tab outside the rail opens it; the rail's × and Escape close it.
+  const toggle = shell?.querySelector<HTMLButtonElement>('[data-news-toggle]') ?? null;
+  const setDrawer = (open: boolean, focus = true) => {
+    shell?.classList.toggle('is-news-open', open);
+    toggle?.setAttribute('aria-expanded', String(open));
+    if (focus) (open ? rail.querySelector<HTMLElement>('h2') : toggle)?.focus({preventScroll:true});
+  };
+  toggle?.addEventListener('click', () => setDrawer(!shell?.classList.contains('is-news-open')));
+  const clearNewsParam = () => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has('news')) return;
+    url.searchParams.delete('news');
+    history.replaceState(history.state, '', url);
+  };
   const close = () => {
+    clearNewsParam();
     reader.hidden = true;
     list.hidden = false;
     shell?.classList.remove('is-reading-news');
@@ -35,15 +50,10 @@ export function initAtlasNews(rail: HTMLElement) {
     opener?.focus();
     window.dispatchEvent(new Event('resize'));
   };
-  rail.addEventListener('click', event => {
-    const target = event.target as Element;
-    const link = target.closest<HTMLAnchorElement>('[data-news-open]');
-    if (link) {
-      if (event instanceof MouseEvent && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0)) return;
-      const template = Array.from(rail.querySelectorAll<HTMLTemplateElement>('[data-news-template]')).find(t=>t.dataset.newsTemplate===link.dataset.newsOpen);
-      if (!template) return;
-      event.preventDefault();
-      opener = link;
+  const openArticle = (slug: string | undefined, from: HTMLElement | null) => {
+      const template = Array.from(rail.querySelectorAll<HTMLTemplateElement>('[data-news-template]')).find(t=>t.dataset.newsTemplate===slug);
+      if (!template) return false;
+      opener = from;
       const content = template.content.cloneNode(true) as DocumentFragment;
       content.querySelectorAll<HTMLElement>('[id]').forEach(el=>{el.id=`news-${el.id}`;});
       content.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach(a=>{a.setAttribute('href',`#news-${a.getAttribute('href')!.slice(1)}`);});
@@ -54,8 +64,17 @@ export function initAtlasNews(rail: HTMLElement) {
       reader.scrollTop = 0;
       body.querySelector<HTMLElement>('h2')?.focus({preventScroll:true});
       window.dispatchEvent(new Event('resize'));
+      return true;
+  };
+  rail.addEventListener('click', event => {
+    const target = event.target as Element;
+    const link = target.closest<HTMLAnchorElement>('[data-news-open]');
+    if (link) {
+      if (event instanceof MouseEvent && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0)) return;
+      if (openArticle(link.dataset.newsOpen, link)) event.preventDefault();
     }
     if (target.closest('[data-news-close]')) close();
+    if (target.closest('[data-news-drawer-close]')) setDrawer(false);
     const location = target.closest<HTMLElement>('[data-news-location]');
     if (location) {
       if(!location.dataset.lng?.trim()||!location.dataset.lat?.trim())return;
@@ -77,5 +96,11 @@ export function initAtlasNews(rail: HTMLElement) {
       document.querySelector<HTMLElement>('[data-map-surface]')?.focus({preventScroll:true});
     }
   });
-  rail.addEventListener('keydown',event=>{if(event.key==='Escape'&&!reader.hidden)close();});
+  rail.addEventListener('keydown',event=>{if(event.key!=='Escape')return;if(!reader.hidden)close();else if(shell?.classList.contains('is-news-open'))setDrawer(false);});
+  // An article's "地図で見る" link arrives with ?news=slug: open the drawer on that article so the reader can return to it.
+  const requested = new URL(window.location.href).searchParams.get('news');
+  if (requested) {
+    const listed = Array.from(rail.querySelectorAll<HTMLElement>('[data-news-open]')).find(link=>link.dataset.newsOpen===requested) ?? null;
+    if (openArticle(requested, listed)) setDrawer(true, false);
+  }
 }
