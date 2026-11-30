@@ -23,15 +23,16 @@ test('世界地図と地域名から、公開されている各地域の地図�
   assert.ok(labels.some(el => el?.localName === 'desc' && el.textContent.trim()), 'the map has a referenced description');
   assert.ok(labels.every(el => el && svg.contains(el)), 'all map label references resolve inside the SVG');
 
+  // Each region opens at its overview page; North America's and Russia's root pages are their overviews.
   const routes = new Map([
     ['north-america', 'atlas/north-america/'],
-    ['latin-america', 'atlas/latin-america/'],
-    ['europe', 'atlas/europe/'],
-    ['east-asia', 'atlas/asia/east-asia/'],
-    ['southeast-asia', 'atlas/asia/southeast-asia/'],
-    ['south-asia', 'atlas/asia/south-asia/'],
-    ['central-asia', 'atlas/asia/central-asia/'],
-    ['west-asia', 'atlas/west-asia/']
+    ['latin-america', 'atlas/latin-america/overview/'],
+    ['europe', 'atlas/europe/overview/'],
+    ['east-asia', 'atlas/asia/east-asia/overview/'],
+    ['southeast-asia', 'atlas/asia/southeast-asia/overview/'],
+    ['south-asia', 'atlas/asia/south-asia/overview/'],
+    ['central-asia', 'atlas/asia/central-asia/overview/'],
+    ['west-asia', 'atlas/west-asia/overview/']
   ]);
   for (const id of ['africa', 'oceania', 'russia']) {
     let published = false;
@@ -41,7 +42,7 @@ test('世界地図と地域名から、公開されている各地域の地図�
     } catch (error) { if (error.code !== 'ENOENT') throw error; }
     const region = svg.querySelector(`[data-world-region="${id}"]`);
     assert.ok(region, `${id} is represented on the world map`);
-    if (published) routes.set(id, `atlas/${id}/`);
+    if (published) routes.set(id, id === 'russia' ? 'atlas/russia/' : `atlas/${id}/overview/`);
     else assert.equal(region.getAttribute('href'), null, `${id} does not link to an unpublished page`);
   }
 

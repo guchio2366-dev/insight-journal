@@ -367,7 +367,9 @@ test('real browser: Asia desktop maps, native controls and regional journeys rem
        assert.ok(countryControls.every(box=>box.width>0&&box.height>=40),'focus pages retain visible country and reset controls');
        for(const link of focusLinks)for(const control of countryControls)assert.ok(Math.min(link.right,control.right)<=Math.max(link.x,control.x)+1||Math.min(link.bottom,control.bottom)<=Math.max(link.y,control.y)+1,'focus links and country controls do not cover each other');
        const link=page.locator(`[data-focus-link="${focus}"]`);await link.focus();await page.keyboard.press('Enter');
-       await page.waitForURL(`**/atlas/asia/${focus}/nature/**`);
+       // Region tabs open the region's overview first; the field pages are reached from there.
+       await page.waitForURL(`**/atlas/asia/${focus}/overview/**`);
+       await openAsia(page,`${focus}/nature/`);
        await page.waitForFunction(()=>document.querySelector('[data-asia-atlas]')?.dataset.mapReady==='true');
        assert.equal(await page.locator(`[data-focus-link="${focus}"]`).getAttribute('aria-current'),'page');
        await page.locator('.atlas-tabs [data-field="industry"]').click();

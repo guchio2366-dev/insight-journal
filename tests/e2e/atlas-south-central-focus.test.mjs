@@ -157,7 +157,7 @@ test('南アジア・中央アジアの入口から選択、復帰、分野往�
    assert.equal(config.focusId,region);
    assert.equal(config.cities.some(c=>c.id===city),true);
    assert.equal(await page.locator(`[data-country-select] option[value="${foreign}"]`).count(),0);
-   assert.equal(await page.locator(`.regional-tabs a[href$="/${region}/"]`).getAttribute('aria-current'),'page');
+   assert.equal(await page.locator(`.regional-tabs a[href$="/${region}/overview/"]`).getAttribute('aria-current'),'page','the region tab opens its overview first');
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
    if(region==='central-asia'){
     const wind=page.locator('.asia-farm-region-label').filter({hasText:'中緯度の偏西風'});
