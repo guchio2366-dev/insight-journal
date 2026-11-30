@@ -275,7 +275,8 @@ test('real browser: Asia desktop maps, native controls and regional journeys rem
   const country=await rects(page.locator('[data-country-select]'));
   const reset=await rects(page.locator('[data-reset]'));
   sameRow(regions,'Asia region links');sameRow([...country,...reset],'Asia country and reset');
-  assert.ok(country[0].y>=Math.max(...regions.map(box=>box.bottom))-1,'country controls follow the regional navigation');
+  // With the news drawer the header is wider, so the country controls may now fit after the region links on the same row.
+  assert.ok(country[0].y>=Math.max(...regions.map(box=>box.bottom))-1||country[0].x>=Math.max(...regions.map(box=>box.right))-1,'country controls follow the regional navigation (below it, or after it on the same row)');
   assert.ok(reset[0].right<=width,'reset remains within the viewport');
   return {regions,country:country[0],reset:reset[0]};
  };
