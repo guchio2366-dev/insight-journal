@@ -223,10 +223,12 @@ function start(root:HTMLElement) {
     // when the current camera rounds to the same values.
     if(state.camera){const c=map.getCenter(),same=c.lng.toFixed(5)===state.camera.lng.toFixed(5)&&c.lat.toFixed(5)===state.camera.lat.toFixed(5)&&map.getZoom().toFixed(3)===state.camera.zoom.toFixed(3);if(!same){
       // A URL camera has its zoom rounded to 3 decimals, which can be up to half a step lower than the saved view.
-      // Restore at the top of that step so the view is never wider than the saved one: a wider view can cross the
-      // maxBounds edge and the clamp then shifts the centre (East Asia's wide map touches its western edge).
-      const rounded=Number(state.camera.zoom.toFixed(3))===state.camera.zoom;
-      map.jumpTo({center:[state.camera.lng,state.camera.lat],zoom:rounded?state.camera.zoom+.00049:state.camera.zoom});
+      // If that slightly wider view crosses the maxBounds edge, the clamp shifts the centre (East Asia's wide map
+      // touches its western edge); then restore at the top of the rounding step instead, which keeps the centre.
+      const target:[number,number]=[state.camera.lng,state.camera.lat];
+      map.jumpTo({center:target,zoom:state.camera.zoom});
+      const moved=map.getCenter(),rounded=Number(state.camera.zoom.toFixed(3))===state.camera.zoom;
+      if(rounded&&(Math.abs(moved.lng-target[0])>1e-9||Math.abs(moved.lat-target[1])>1e-9))map.jumpTo({center:target,zoom:state.camera.zoom+.00049});
     }}
     else if(config.focusId==='south-asia'&&state.field==='natural'&&state.detail){const b=config.contentExtent??config.bounds;map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:6,maxZoom:9,duration:0});}
     else if(config.focusId==='south-asia'&&state.field==='industry'&&industry?.detail()){const b=config.contentExtent??config.bounds;map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:6,maxZoom:9,duration:0});}
