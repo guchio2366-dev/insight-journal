@@ -70,6 +70,9 @@ export function createSoutheastIndustryLocations(root:HTMLElement,getState:()=>A
  function position(){
   if(!map||overlay.hidden)return;
   const width=overlay.clientWidth,height=overlay.clientHeight;if(!width||!height)return;
+  // The map is created with trackResize:false. If its drawing size lags the overlay, projected points (and so the
+  // greedy label layout) would differ from a fresh load; resize first and lay out again on the resulting event.
+  const canvas=map.getCanvas();if(canvas.clientWidth&&(Math.abs(canvas.clientWidth-map.getContainer().clientWidth)>.5||Math.abs(canvas.clientHeight-map.getContainer().clientHeight)>.5)){map.resize();return;}
   leaders.replaceChildren();const locations=southeastIndustrySites.filter(inSector).map(site=>({site,p:map!.project(site.point)}));
   for(const point of points.values())point.hidden=true;
   for(const label of labels.values())label.hidden=true;
