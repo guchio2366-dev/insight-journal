@@ -48,7 +48,7 @@ for (const field of ['agriculture', 'nature', 'industry', 'population']) {
       const {window, css, declarations} = await openField(field, width);
       try {
         assert.equal(css('.atlas-desktop-shell', 'grid-template-columns'), '0minmax(0,1fr)', `${width}px no permanent news column`);
-        assert.equal(css('.atlas-news', 'position'), 'fixed', `${width}px news drawer`);
+        assert.equal(css('.atlas-news-panel', 'position'), 'fixed', `${width}px news drawer`);
         const grid=field==='industry'?'minmax(0,1fr)340px':'minmax(0,1fr)clamp(260px,24vw,350px)';
         assert.equal(css('.atlas-primary-grid', 'grid-template-columns'), grid, `${width}px grid`);
         const reading = `[data-field-national=${field === 'nature' ? 'natural' : field}]`;
