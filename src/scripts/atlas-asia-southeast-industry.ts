@@ -72,7 +72,7 @@ export function createSoutheastIndustryLocations(root:HTMLElement,getState:()=>A
   const width=overlay.clientWidth,height=overlay.clientHeight;if(!width||!height)return;
   // The map is created with trackResize:false. If its drawing size lags the overlay, projected points (and so the
   // greedy label layout) would differ from a fresh load; resize first and lay out again on the resulting event.
-  const canvas=map.getCanvas();if(canvas.clientWidth&&(Math.abs(canvas.clientWidth-map.getContainer().clientWidth)>.5||Math.abs(canvas.clientHeight-map.getContainer().clientHeight)>.5)){map.resize();return;}
+  const canvas=map.getCanvas?.(),container=map.getContainer?.();if(canvas?.clientWidth&&container&&(Math.abs(canvas.clientWidth-container.clientWidth)>.5||Math.abs(canvas.clientHeight-container.clientHeight)>.5)){map.resize();return;}
   leaders.replaceChildren();
   // Round projections to 1/100 px: the greedy label layout compares box edges exactly, so float noise from an
   // equivalent camera (a reload versus an in-page switch) could otherwise flip a tie and move a label.
