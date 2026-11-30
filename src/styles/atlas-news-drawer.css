@@ -13,6 +13,9 @@
 .atlas-news-panel{display:contents}
 @media(min-width:960px){
   body [data-atlas-shell]:not(#atlas-news-none){grid-template-columns:0 minmax(0,1fr)!important;column-gap:0!important;padding-right:44px!important}
+  /* Direct children that relied on auto-placement (e.g. Southeast Asia's industry statistics) would land in the
+     zero-width first column; keep them in the content column. display:contents wrappers are unaffected. */
+  body [data-atlas-shell]:not(#atlas-news-none)>:not(.atlas-news):not(.atlas-news-toggle){grid-column:2}
   body [data-atlas-shell]:not(#atlas-news-none)>.atlas-news{position:static!important;width:0!important;min-width:0!important;height:0!important;min-height:calc(100dvh - 72px)!important;max-height:none!important;padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}
   body [data-atlas-shell]:not(#atlas-news-none)>.atlas-news>.atlas-news-panel{display:flex;flex-direction:column;position:fixed;top:12px;right:12px;bottom:12px;width:min(400px,calc(100vw - 24px));z-index:70;overflow:hidden;background:#fffefa;border:1px solid #deded5;border-radius:12px;color:#253b3d;box-shadow:0 18px 48px rgba(24,38,40,.22);transform:translateX(calc(100% + 24px));visibility:hidden;transition:transform .22s ease,visibility 0s linear .22s}
   body [data-atlas-shell]:not(#atlas-news-none).is-reading-news>.atlas-news>.atlas-news-panel{width:min(560px,calc(100vw - 24px))}
