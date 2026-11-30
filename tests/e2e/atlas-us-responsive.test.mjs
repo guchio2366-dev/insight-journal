@@ -36,7 +36,8 @@ for(const [field,id] of [['agriculture','agriculture'],['nature','natural'],['in
         assert.equal(css('.atlas-desktop-shell','display'),'grid',`${width}px shell`);
         assert.equal(css('.atlas-desktop-shell','grid-template-columns'),'0minmax(0,1fr)',`${width}px no permanent news column`);
         assert.equal(css('.atlas-news','position'),'fixed','news is a drawer over the reading panel');
-        assert.equal(css('.atlas-news','width'),'min(400px,calc(100vw-24px))');
+        // Happy DOM drops min() widths; browser QA measures the 400px drawer.
+        assert.ok([...window.document.querySelectorAll('style')].some(style=>/\.atlas-news\s*\{[^}]*width:\s*min\(400px/.test(style.textContent)),'the drawer width rule ships');
         assert.equal(css('.atlas-news','min-height'),'0');
         assert.equal(css('.atlas-news','height'),'auto');
         assert.equal(css('.atlas-news-toggle','position'),'fixed','the news tab stays reachable while scrolling');
