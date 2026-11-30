@@ -45,7 +45,8 @@ const atlasPaths: Record<AtlasNewsRegion, { path: string; label: string }> = {
   "south-central-asia": entry.data.countries.length > 0 && entry.data.countries.every((code) => centralAsiaCountries.includes(code))
     ? { path: "/atlas/asia/central-asia/overview/", label: "中央アジア" }
     : { path: "/atlas/asia/south-asia/overview/", label: "南アジア" },
-  japan: { path: "/atlas/japan/", label: "日本" }
+  // /atlas/japan/ is a static redirect that drops the query, so link its first field directly.
+  japan: { path: "/atlas/japan/industry/", label: "日本" }
 };
 const atlasLinks = (Object.keys(atlasNewsRegions) as AtlasNewsRegion[])
   .filter((region) => articleMatchesNewsRegion(entry.data, region))

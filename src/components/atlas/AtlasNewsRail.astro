@@ -20,7 +20,7 @@ const rendered = await Promise.all(articles.map(async entry => ({entry, ...await
   <div class="atlas-news-panel">
   <header class="atlas-news-header">
     <p>NEWS & CONTEXT</p>
-    <h2 id="atlas-news-heading">{config.label}のニュース</h2>
+    <h2 id="atlas-news-heading" tabindex="-1">{config.label}のニュース</h2>
     <span>{mapActions?'記事と地図を、並べて読む':'記事と地域の背景を、並べて読む'}</span>
     <button type="button" class="atlas-news-drawer-close" data-news-drawer-close aria-label="ニュースを閉じる">×</button>
   </header>
