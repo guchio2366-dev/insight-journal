@@ -152,22 +152,27 @@ export function createEuropeAnnotations(stage:HTMLElement, cities:Place[], featu
     stage.classList.add('has-annotations');
     afterLayout?.();
   }
-  // Documented process steps between two map places of the chosen industry: an upstream place joined to its processing place.
+  // Documented process steps of the chosen industry: number the upstream place ① and the processing place ② on the map.
+  // The reader lists the same steps in order; a line between two nearby places would be too short to read at this scale.
   function drawProcessLinks(view:View){
-    svg.querySelectorAll('[data-eu-process-link],[data-eu-process-defs]').forEach(node=>node.remove());
+    svg.querySelectorAll('[data-eu-process-badge]').forEach(node=>node.remove());
     const emphasized=new Set(view.emphasizedFeatures??[]);
     if(!view.industrySector||!view.industryGroup||view.climate||view.crops)return;
+    const badges=new Map<string,string>();
     for(const link of europeProcessLinks){
       if(!(europeIndustryMembership[link.from]??[]).includes(view.industryGroup as never)||!emphasized.has(link.from)||!emphasized.has(link.to)||(view.hiddenFeatureIds??[]).some(id=>id===link.from||id===link.to))continue;
-      const from=items.find(item=>item.kind==='feature'&&item.id===link.from),to=items.find(item=>item.kind==='feature'&&item.id===link.to);
-      if(!from||!to||from.button.hidden||to.button.hidden)continue;
-      const a=project(from.coordinates),b=project(to.coordinates),dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy)||1,bend=Math.min(36,Math.max(14,length*.3));
-      const cx=(a.x+b.x)/2-dy/length*bend,cy=(a.y+b.y)/2+dx/length*bend,color=getComputedStyle(from.dot).getPropertyValue('--eu-industry-color').trim()||'#55675c';
-      const markerId='eu-process-arrow-'+link.from,defs=create('defs'),marker=create('marker'),head=create('path');defs.dataset.euProcessDefs='';marker.id=markerId;for(const [k,v] of [['viewBox','0 0 8 8'],['refX','7'],['refY','4'],['markerWidth','7'],['markerHeight','7'],['orient','auto']])marker.setAttribute(k,v);head.setAttribute('d','M0 0L8 4L0 8Z');head.setAttribute('fill',color);marker.append(head);defs.append(marker);svg.prepend(defs);
-      const path=create('path'),title=create('title');
-      path.dataset.euProcessLink=link.from+'>'+link.to;path.classList.add('eu-process-link');
-      path.setAttribute('d',`M${a.x} ${a.y}Q${cx} ${cy} ${b.x} ${b.y}`);path.setAttribute('fill','none');path.setAttribute('stroke',color);path.setAttribute('stroke-width','1.8');path.setAttribute('stroke-dasharray','5 3');path.setAttribute('stroke-linecap','round');path.setAttribute('marker-end',`url(#${markerId})`);
-      title.textContent=link.label+'。'+link.evidence;path.append(title);svg.append(path);
+      if(!badges.has(link.from))badges.set(link.from,'1');badges.set(link.to,'2');
+    }
+    for(const [id,number] of badges){
+      const item=items.find(entry=>entry.kind==='feature'&&entry.id===id);
+      if(!item||item.button.hidden)continue;
+      const anchor=project(item.coordinates),color=getComputedStyle(item.dot).getPropertyValue('--eu-industry-color').trim()||'#55675c';
+      const group=create('g'),circle=create('circle'),text=create('text'),title=create('title');
+      group.dataset.euProcessBadge=id+':'+number;group.classList.add('eu-process-badge');
+      circle.setAttribute('cx',String(anchor.x-10));circle.setAttribute('cy',String(anchor.y-10));circle.setAttribute('r','8');circle.setAttribute('fill','#fffefa');circle.setAttribute('stroke',color);circle.setAttribute('stroke-width','2');
+      text.setAttribute('x',String(anchor.x-10));text.setAttribute('y',String(anchor.y-10));text.setAttribute('text-anchor','middle');text.setAttribute('dominant-baseline','central');text.setAttribute('font-size','11');text.setAttribute('font-weight','700');text.setAttribute('fill',color);text.textContent=number;
+      title.textContent=`工程${number}：${europeIndustrySiteLabels[id]??''}`;
+      group.append(title,circle,text);svg.append(group);
     }
   }
   function refresh(relayout=true){needsLayout ||= relayout;if(pending)return;pending=requestAnimationFrame(()=>{pending=0;const layout=needsLayout;needsLayout=false;draw(layout);});}

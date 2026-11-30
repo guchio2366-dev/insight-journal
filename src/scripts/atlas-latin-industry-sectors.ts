@@ -1,4 +1,4 @@
-import {latinIndustrySectors as data,sectorIndustries,sectorSitesForScope,industryById,readIndustrySectorState,writeIndustrySectorState,renderIndustrySectorMap,type IndustrySectorState} from '../lib/atlas-latin-industry-sectors';
+import {latinIndustrySectors as data,sectorIndustries,sectorSitesForScope,industryById,readIndustrySectorState,writeIndustrySectorState,renderIndustrySectorMap,industryProcessSteps,type IndustrySectorState} from '../lib/atlas-latin-industry-sectors';
 import {renderLatinIndustryStatistics} from '../lib/atlas-latin-industry-evidence';
 import {industryNameInSector,industrySiteViews,industrySectorsForSite,industryReferenceSites} from '../lib/atlas-latin-industry-layers';
 export function isIndustrySectorRoute(){const p=new URLSearchParams(location.search);return p.has('sector')||!p.has('layer')&&!p.has('from')&&!p.has('case');}
@@ -18,6 +18,13 @@ export function initLatinIndustrySectors(root:HTMLElement){
   const grid=root.querySelector<HTMLElement>('.latin-sector-grid')!,top=Math.round(grid.getBoundingClientRect().top+scrollY)||298;root.style.setProperty('--lis-top',top+'px');
   const rect=map.getBoundingClientRect(),width=Math.max(240,rect.width||960),height=Math.max(440,rect.height||770);const active=document.activeElement as HTMLElement,focused=active?.dataset.lisSite??active?.dataset.lisIndustry,cluster=active?.dataset.lisCluster,focusArea=active?.closest('[data-lis-map]')?'map':active?.closest('[data-lis-legend]')?'legend':'sites';
   map.innerHTML=renderIndustrySectorMap(state,width,height);
+  const steps=industryProcessSteps(state,width,height),processBox=q('[data-lis-process]'),rows=q('[data-lis-process-rows]');processBox.hidden=!steps.length;rows.replaceChildren();
+  const circled=['①','②','③','④'];
+  for(const step of steps){
+   const row=document.createElement('div'),arrow=document.createElement('span');row.className='latin-sector-process-row';arrow.className='latin-sector-process-arrow';arrow.textContent='→';arrow.setAttribute('aria-label','から');
+   const place=(side:typeof step.from)=>{const b=document.createElement('button');b.type='button';b.dataset.lisSite=side.site;b.setAttribute('aria-pressed',String(state.site===side.site));b.textContent=`${circled[side.number-1]??side.number} ${side.industry}｜${side.places.join('・')}`;return b;};
+   row.append(place(step.from),arrow,place(step.to));rows.append(row);
+  }
   for(const b of workspace.querySelectorAll<HTMLButtonElement>('[data-latin-industry-sector]')){const active=b.dataset.latinIndustrySector===state.sector;b.setAttribute('aria-pressed',String(active));b.tabIndex=active?0:-1;}
   text('[data-lis-title]',industry?industryNameInSector(industry.id,state.sector):sector.label);text('[data-lis-overview]',industry?.overview??sector.overview);text('[data-lis-why]',industry?.why??sector.why);
   text('[data-lis-map-key]',state.sector==='resources'?'○ 採掘・採取　■ 関連加工・水力発電':state.sector==='manufacturing'?'■ 加工・製造の立地例':'◇ サービスの立地例');

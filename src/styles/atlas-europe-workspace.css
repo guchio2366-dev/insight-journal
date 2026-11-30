@@ -631,3 +631,11 @@
 .eu-workspace-root[data-europe-detail] .eu-label-industry { font:700 13px/1.25 var(--sans); }
 .eu-workspace-root[data-europe-detail] .eu-label-location { font-size:11px; }
 .eu-workspace-root[data-europe-detail] .eu-map-label[data-eu-industry].is-emphasized { box-shadow:none; }
+
+/* Process steps of the chosen industry group (①→②), matching the numbered badges on the map. */
+.eu-process-chain{margin:.7rem 0 0;padding:.6rem .7rem;border:1px solid var(--line,#d7d9cf);border-radius:4px;background:#fbfbf6}
+.eu-process-row{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .4rem;margin:.35rem 0}
+.eu-process-row button{font:inherit;font-size:.88rem;padding:.2rem .5rem;border:1px solid #b9c0b4;border-radius:3px;background:#fff;cursor:pointer}
+.eu-process-row button[aria-pressed="true"]{border-color:#24343a;font-weight:600}
+.eu-process-arrow{font-weight:700;color:#55675c}
+.eu-process-evidence{flex-basis:100%;margin:.15rem 0 0;font-size:.82rem;color:#4b5a52}

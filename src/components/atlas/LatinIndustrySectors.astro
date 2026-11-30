@@ -19,6 +19,7 @@ const state={sector:'resources' as const,industry:null,site:null,single:false,sc
    <h3>なぜ、その場所にあるか</h3><p data-lis-why>{data.sectors[0].why}</p>
    <details class="latin-sector-industry-picker"><summary>産業を選ぶ</summary><div data-lis-legend aria-label="この分野の産業を選ぶ"/></details>
    <div><button type="button" data-lis-single hidden>この産業だけを見る</button> <button type="button" data-lis-clear hidden>全体の概説へ戻る</button></div>
+   <section class="latin-sector-process" data-lis-process hidden aria-label="工程のつながり"><h3>工程のつながり</h3><div data-lis-process-rows/><p class="latin-sector-process-note">地図上の番号と同じ場所です。同じ国の最寄りの掲載地点を工程順に並べたもので、輸送経路や取引先ではありません。</p></section>
    <section data-lis-site-reading hidden><h3 data-lis-site-title/><p data-lis-site-note/><p data-lis-coordinate-note/><button type="button" data-lis-overlap hidden/></section>
    <details><summary>この分野の拠点を読む</summary><div data-lis-sites/></details>
    <details><summary>出典と対象時期</summary><ul data-lis-sources/>
