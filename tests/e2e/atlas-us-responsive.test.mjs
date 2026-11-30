@@ -39,7 +39,7 @@ for(const [field,id] of [['agriculture','agriculture'],['nature','natural'],['in
         assert.equal(css('.atlas-news','width'),'0','the rail keeps its grid cell with zero width');
         // Happy DOM drops min() widths; browser QA measures the 400px drawer.
         assert.ok([...window.document.querySelectorAll('style')].some(style=>/\.atlas-news-panel\s*\{[^}]*width:\s*min\(400px/.test(style.textContent)),'the drawer width rule ships');
-        assert.equal(css('.atlas-news','min-height'),'0');
+        assert.equal(css('.atlas-news','min-height'),'calc(100dvh-72px)','the empty cell keeps the page scrollable as before');
         assert.equal(css('.atlas-news','height'),'0');
         assert.equal(css('.atlas-news-toggle','position'),'fixed','the news tab stays reachable while scrolling');
         assert.equal(css('.atlas-news-list','padding-inline'),'12px');
