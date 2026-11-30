@@ -70,13 +70,20 @@ export function createSoutheastIndustryLocations(root:HTMLElement,getState:()=>A
  function position(){
   if(!map||overlay.hidden)return;
   const width=overlay.clientWidth,height=overlay.clientHeight;if(!width||!height)return;
-  leaders.replaceChildren();const locations=southeastIndustrySites.filter(inSector).map(site=>({site,p:map!.project(site.point)}));
+  // The map is created with trackResize:false. If its drawing size lags the overlay, projected points (and so the
+  // greedy label layout) would differ from a fresh load; resize first and lay out again on the resulting event.
+  const canvas=map.getCanvas?.(),container=map.getContainer?.();if(canvas?.clientWidth&&container&&(Math.abs(canvas.clientWidth-container.clientWidth)>.5||Math.abs(canvas.clientHeight-container.clientHeight)>.5)){map.resize();return;}
+  leaders.replaceChildren();
+  // Round projections to 1/100 px: the greedy label layout compares box edges exactly, so float noise from an
+  // equivalent camera (a reload versus an in-page switch) could otherwise flip a tie and move a label.
+  const project=(point:import('maplibre-gl').LngLatLike)=>{const p=map!.project(point);return {x:Math.round(p.x*100)/100,y:Math.round(p.y*100)/100};};
+  const locations=southeastIndustrySites.filter(inSector).map(site=>({site,p:project(site.point)}));
   for(const point of points.values())point.hidden=true;
   for(const label of labels.values())label.hidden=true;
   for(const {site,p} of locations){const point=points.get(site.id)!;point.style.left=p.x+'px';point.style.top=p.y+'px';point.hidden=p.x<8||p.x>width-8||p.y<8||p.y>height-8;}
   // Fixed groups belong to this sector; selection only changes emphasis.
   const compact=width<600;
-  const candidates=southeastMapLabels.filter(g=>g.sectors.includes(sector)).map(group=>({group,p:map!.project(group.point),members:locations.filter(({site,p})=>group.siteIds.includes(site.id)&&p.x>=8&&p.x<=width-8&&p.y>=8&&p.y<=height-8)})).filter(({p,members})=>members.length&&p.x>=8&&p.x<=width-8&&p.y>=8&&p.y<=height-8);
+  const candidates=southeastMapLabels.filter(g=>g.sectors.includes(sector)).map(group=>({group,p:project(group.point),members:locations.filter(({site,p})=>group.siteIds.includes(site.id)&&p.x>=8&&p.x<=width-8&&p.y>=8&&p.y<=height-8)})).filter(({p,members})=>members.length&&p.x>=8&&p.x<=width-8&&p.y>=8&&p.y<=height-8);
   const frame=overlay.getBoundingClientRect();
   const reserved=[root.querySelector<HTMLElement>('.asia-map-tools')].filter((node):node is HTMLElement=>!!node).map(node=>{const r=node.getBoundingClientRect();return {left:r.left-frame.left-3,top:r.top-frame.top-3,right:r.right-frame.left+3,bottom:r.bottom-frame.top+3};});
   const font=compact?11:12;

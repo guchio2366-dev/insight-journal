@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import { withBase } from '../../lib/urls';
 import { topics } from '../../data/taxonomy';
 import { atlasNewsRegions, articleMatchesNewsRegion, type AtlasNewsRegion } from '../../scripts/atlas-news';
+import '../../styles/atlas-news-drawer.css';
 
 interface Props { region?: AtlasNewsRegion; mapActions?: boolean }
 const {region='north-america',mapActions=true}=Astro.props;
@@ -14,11 +15,14 @@ const articles = (await getCollection('articles'))
   .sort((a,b) => Date.parse(b.data.publishedAt)-Date.parse(a.data.publishedAt) || a.data.slug.localeCompare(b.data.slug));
 const rendered = await Promise.all(articles.map(async entry => ({entry, ...await render(entry)})));
 ---
-<aside class="atlas-news" aria-labelledby="atlas-news-heading" data-news-rail data-news-region={region!=='north-america'?region:undefined} data-news-bounds={region!=='north-america'?config.bounds.join(','):undefined} data-pagefind-ignore="all">
+<button type="button" class="atlas-news-toggle" data-news-toggle aria-controls="atlas-news-drawer" aria-expanded="false"><span class="atlas-news-toggle-label">ニュース</span><span class="atlas-news-toggle-count">{articles.length}件</span></button>
+<aside id="atlas-news-drawer" class="atlas-news" aria-labelledby="atlas-news-heading" data-news-rail data-news-region={region!=='north-america'?region:undefined} data-news-bounds={region!=='north-america'?config.bounds.join(','):undefined} data-pagefind-ignore="all">
+  <div class="atlas-news-panel">
   <header class="atlas-news-header">
     <p>NEWS & CONTEXT</p>
-    <h2 id="atlas-news-heading">{config.label}のニュース</h2>
+    <h2 id="atlas-news-heading" tabindex="-1">{config.label}のニュース</h2>
     <span>{mapActions?'記事と地図を、並べて読む':'記事と地域の背景を、並べて読む'}</span>
+    <button type="button" class="atlas-news-drawer-close" data-news-drawer-close aria-label="ニュースを閉じる">×</button>
   </header>
   <div class="atlas-news-list" data-news-list tabindex="0" aria-label={`${config.label}のニュース一覧`}>
     <div class="atlas-news-count">新着順 <span>{articles.length} 件</span></div>
@@ -40,6 +44,7 @@ const rendered = await Promise.all(articles.map(async entry => ({entry, ...await
     <div data-news-body></div>
   </section>
   <footer class="atlas-news-footer">ニュース欄は独立してスクロールできます</footer>
+  </div>
   {rendered.map(({entry:{data}, Content}) => {
     const [west,south,east,north]=config.bounds;
     const point = data.geography.mode==='map' ? data.geography.points.find(p=>p.longitude>=west&&p.longitude<=east&&p.latitude>=south&&p.latitude<=north) : undefined;

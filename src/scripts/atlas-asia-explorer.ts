@@ -218,7 +218,18 @@ function start(root:HTMLElement) {
   function fitSelection() {
     if(!mapReady||!map)return;
     suppressCamera=true;clearTimeout(moveTimer);
-    if(state.camera)map.jumpTo({center:[state.camera.lng,state.camera.lat],zoom:state.camera.zoom});
+    // The URL keeps the camera rounded (5 decimals, zoom to 3). Re-applying that rounded camera to a map that
+    // already shows it can lower the zoom by a hair and let the bounds clamp nudge the centre, so skip the jump
+    // when the current camera rounds to the same values.
+    if(state.camera){const c=map.getCenter(),same=c.lng.toFixed(5)===state.camera.lng.toFixed(5)&&c.lat.toFixed(5)===state.camera.lat.toFixed(5)&&map.getZoom().toFixed(3)===state.camera.zoom.toFixed(3);if(!same){
+      // A URL camera has its zoom rounded to 3 decimals, which can be up to half a step lower than the saved view.
+      // If that slightly wider view crosses the maxBounds edge, the clamp shifts the centre (East Asia's wide map
+      // touches its western edge); then restore at the top of the rounding step instead, which keeps the centre.
+      const target:[number,number]=[state.camera.lng,state.camera.lat];
+      map.jumpTo({center:target,zoom:state.camera.zoom});
+      const moved=map.getCenter(),rounded=Number(state.camera.zoom.toFixed(3))===state.camera.zoom;
+      if(rounded&&(Math.abs(moved.lng-target[0])>1e-9||Math.abs(moved.lat-target[1])>1e-9))map.jumpTo({center:target,zoom:state.camera.zoom+.00049});
+    }}
     else if(config.focusId==='south-asia'&&state.field==='natural'&&state.detail){const b=config.contentExtent??config.bounds;map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:6,maxZoom:9,duration:0});}
     else if(config.focusId==='south-asia'&&state.field==='industry'&&industry?.detail()){const b=config.contentExtent??config.bounds;map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:6,maxZoom:9,duration:0});}
     else if(hydrology?.active()&&hydrology.scene())map.jumpTo({center:hydrology.scene()!.point,zoom:5});
@@ -851,7 +862,9 @@ function start(root:HTMLElement) {
     const frame=$('.asia-map-frame'),key=$('[data-farm-overview-legend]');
     // A bottom-legend click can scroll the document before ResizeObserver
     // measures it. Keep the farm viewport independent of that scroll.
-    const frameTop=frame?(frame.getBoundingClientRect().top+(state.field==='agriculture'?window.scrollY:0)):0;
+    // East Asia's map is now wide enough that this available height, not the content ratio, sets its
+    // height; measure it from the page top so scrolling to a control does not resize the map and move its camera.
+    const frameTop=frame?(frame.getBoundingClientRect().top+(state.field==='agriculture'||config.regionId==='east-asia'?window.scrollY:0)):0;
     if(frame&&config.regionId==='east-asia'&&window.innerWidth>=960&&config.contentExtent){
       const [west,south,east,north]=config.contentExtent,merc=(lat:number)=>Math.log(Math.tan(Math.PI/4+lat*Math.PI/360));
       const ratio=(merc(north)-merc(south))/((east-west)*Math.PI/180);

@@ -43,11 +43,12 @@ async function openField(field, width, attributes = {}, height = 768, region = '
 }
 
 for (const field of ['agriculture', 'nature', 'industry', 'population']) {
-  test(`${field}: laptop keeps news, map and reading side by side at both breakpoint edges`, async () => {
+  test(`${field}: laptop gives the map and reading the full width (news is a drawer) at both breakpoint edges`, async () => {
     for (const width of [1200, 1280, 1366, 1440, 1599]) {
       const {window, css, declarations} = await openField(field, width);
       try {
-        assert.equal(css('.atlas-desktop-shell', 'grid-template-columns'), 'clamp(220px,19vw,340px)minmax(0,1fr)', `${width}px news`);
+        assert.equal(css('.atlas-desktop-shell', 'grid-template-columns'), '0minmax(0,1fr)', `${width}px no permanent news column`);
+        assert.equal(css('.atlas-news-panel', 'position'), 'fixed', `${width}px news drawer`);
         const grid=field==='industry'?'minmax(0,1fr)340px':'minmax(0,1fr)clamp(260px,24vw,350px)';
         assert.equal(css('.atlas-primary-grid', 'grid-template-columns'), grid, `${width}px grid`);
         const reading = `[data-field-national=${field === 'nature' ? 'natural' : field}]`;
@@ -57,7 +58,7 @@ for (const field of ['agriculture', 'nature', 'industry', 'population']) {
           assert.ok(declarations('.atlas-climate-overview', 'grid-area').includes('2/1'));
         }
         window.document.querySelector('.atlas-desktop-shell').classList.add('is-reading-news');
-        assert.equal(css('.atlas-desktop-shell', 'grid-template-columns'), 'clamp(380px,32vw,520px)minmax(0,1fr)');
+        assert.equal(css('.atlas-desktop-shell', 'grid-template-columns'), '0minmax(0,1fr)', 'reading an article widens the drawer, not a column');
         assert.equal(css('.atlas-primary-grid', 'grid-template-columns'), grid);
       } finally { await window.happyDOM.close(); }
     }
@@ -70,7 +71,7 @@ for (const field of ['agriculture', 'nature', 'industry', 'population']) {
           assert.equal(css('.atlas-desktop-shell', 'display'), 'flex');
           assert.equal(css('.atlas-desktop-shell', 'flex-direction'), 'column');
         } else {
-          assert.equal(css('.atlas-desktop-shell', 'grid-template-columns'), 'clamp(300px,23vw,380px)minmax(0,1fr)');
+          assert.equal(css('.atlas-desktop-shell', 'grid-template-columns'), '0minmax(0,1fr)');
           assert.equal(css('.atlas-primary-grid', 'grid-template-columns'), field==='industry'?'minmax(0,1fr)350px':'minmax(0,1fr)clamp(260px,24vw,350px)');
         }
       } finally { await window.happyDOM.close(); }
@@ -110,7 +111,7 @@ test('West Asia retains its independent regional map and reading widths while US
 test('corn keeps its existing laptop story layout', async () => {
   const corn = await openField('agriculture', 1366, {'data-corn-index':''});
   try {
-    assert.equal(corn.css('.atlas-desktop-shell', 'grid-template-columns'), 'clamp(220px,19vw,340px)minmax(0,1fr)');
+    assert.equal(corn.css('.atlas-desktop-shell', 'grid-template-columns'), '0minmax(0,1fr)');
     assert.equal(corn.css('.atlas-primary-grid', 'grid-template-columns'), 'minmax(0,1fr)clamp(260px,24vw,350px)');
     assert.ok(corn.declarations('[data-field-national=agriculture]', 'grid-area').includes('1/2'));
   } finally { await corn.window.happyDOM.close(); }

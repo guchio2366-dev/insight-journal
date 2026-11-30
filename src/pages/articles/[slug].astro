@@ -9,6 +9,7 @@ import Timeline from "../../components/Timeline.astro";
 import { selectRelatedArticles } from "../../components/related";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { withBase } from "../../lib/urls";
+import { atlasNewsRegions, articleMatchesNewsRegion, type AtlasNewsRegion } from "../../scripts/atlas-news";
 
 export async function getStaticPaths() {
   const articles = await getCollection("articles");
@@ -30,6 +31,26 @@ const relatedThemes = allThemes.filter((theme) => entry.data.themeIds.includes(t
 const publishedLabel = entry.data.publishedAt.slice(0, 10).replace(/-/g, ".");
 const updatedLabel = entry.data.updatedAt.slice(0, 10).replace(/-/g, ".");
 const hasUpdate = updatedLabel !== publishedLabel || entry.data.revision > 1;
+// "地図で見る": open each matching regional map with this article already open in its news drawer.
+const centralAsiaCountries = ["KZ", "KG", "TJ", "TM", "UZ"];
+const atlasPaths: Record<AtlasNewsRegion, { path: string; label: string }> = {
+  "north-america": { path: "/atlas/north-america/", label: "北米" },
+  "latin-america": { path: "/atlas/latin-america/overview/", label: "中南米" },
+  europe: { path: "/atlas/europe/overview/", label: "欧州" },
+  "west-asia": { path: "/atlas/west-asia/overview/", label: "西アジア・中東" },
+  africa: { path: "/atlas/africa/overview/", label: "アフリカ" },
+  oceania: { path: "/atlas/oceania/overview/", label: "オセアニア" },
+  "east-asia": { path: "/atlas/asia/east-asia/overview/", label: "東アジア" },
+  "southeast-asia": { path: "/atlas/asia/southeast-asia/overview/", label: "東南アジア" },
+  "south-central-asia": entry.data.countries.length > 0 && entry.data.countries.every((code) => centralAsiaCountries.includes(code))
+    ? { path: "/atlas/asia/central-asia/overview/", label: "中央アジア" }
+    : { path: "/atlas/asia/south-asia/overview/", label: "南アジア" },
+  // /atlas/japan/ is a static redirect that drops the query, so link its first field directly.
+  japan: { path: "/atlas/japan/industry/", label: "日本" }
+};
+const atlasLinks = (Object.keys(atlasNewsRegions) as AtlasNewsRegion[])
+  .filter((region) => articleMatchesNewsRegion(entry.data, region))
+  .map((region) => ({ ...atlasPaths[region], href: withBase(`${atlasPaths[region].path}?news=${encodeURIComponent(entry.data.slug)}`) }));
 const mapImage = entry.data.geography.mode === "map"
   ? withBase(`/${entry.data.geography.image.path}`)
   : undefined;
@@ -84,6 +105,10 @@ const mapImage = entry.data.geography.mode === "map"
         >
           <span aria-hidden="true">↓</span> 公開内容をMarkdownで保存
         </a>
+        {atlasLinks.length > 0 && <nav class="article-atlas-links" aria-label="この記事を地図で見る">
+          <span>地図で見る</span>
+          {atlasLinks.map((link) => <a href={link.href} data-article-atlas-link>{link.label}の地図 <span aria-hidden="true">→</span></a>)}
+        </nav>}
       </div>
     </header>
 

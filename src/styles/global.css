@@ -829,6 +829,36 @@ a.tag:hover {
 
 .article-tools {
   margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.article-atlas-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.article-atlas-links > span {
+  color: var(--muted, #5c6b68);
+}
+
+.article-atlas-links a {
+  padding: 9px 13px;
+  border: 1px solid var(--rule-dark);
+  border-radius: 2px;
+  color: var(--ink);
+  background: #fff;
+  text-decoration: none;
+}
+
+.article-atlas-links a:hover {
+  background: var(--paper-deep);
 }
 
 .download-link {

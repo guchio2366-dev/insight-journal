@@ -28,17 +28,20 @@ async function open(path,width,height=757,readingNews=false){
 }
 
 for(const [field,id] of [['agriculture','agriculture'],['nature','natural'],['industry','industry'],['population','population']]){
-  test(`US ${field}: the compact news stays beside the map at both small-laptop edges`,async()=>{
+  test(`US ${field}: news opens as a right-hand drawer and the map takes the full width at small-laptop edges`,async()=>{
     for(const width of [960,1024,1180,1199]){
       const page=await open(`north-america/${field}`,width);
       try{
         const {window,css}=page;
         assert.equal(css('.atlas-desktop-shell','display'),'grid',`${width}px shell`);
-        assert.equal(css('.atlas-desktop-shell','grid-template-columns'),'160pxminmax(0,1fr)',`${width}px news column`);
-        assert.equal(css('.atlas-news','position'),'sticky');
-        assert.equal(css('.atlas-news','width'),'auto');
-        assert.equal(css('.atlas-news','min-height'),'0');
-        assert.equal(css('.atlas-news','height'),'calc(100dvh-82px)');
+        assert.equal(css('.atlas-desktop-shell','grid-template-columns'),'0minmax(0,1fr)',`${width}px no permanent news column`);
+        assert.equal(css('.atlas-news-panel','position'),'fixed','news is a drawer over the reading panel');
+        assert.equal(css('.atlas-news','width'),'0','the rail keeps its grid cell with zero width');
+        // Happy DOM drops min() widths; browser QA measures the 400px drawer.
+        assert.ok([...window.document.querySelectorAll('style')].some(style=>/\.atlas-news-panel\s*\{[^}]*width:\s*min\(400px/.test(style.textContent)),'the drawer width rule ships');
+        assert.equal(css('.atlas-news','min-height'),'calc(100dvh-72px)','the empty cell keeps the page scrollable as before');
+        assert.equal(css('.atlas-news','height'),'0');
+        assert.equal(css('.atlas-news-toggle','position'),'fixed','the news tab stays reachable while scrolling');
         assert.equal(css('.atlas-news-list','padding-inline'),'12px');
         assert.equal(css('.regional-navigation','display'),'flex');
         assert.equal(css('.regional-navigation','flex-wrap'),'wrap');
@@ -86,19 +89,20 @@ for(const [field,id] of [['agriculture','agriculture'],['nature','natural'],['in
   });
 }
 
-test('US mobile, regular desktop and the geographic overview keep their existing news arrangement',async()=>{
+test('US mobile keeps the stacked news; desktop and the geographic overview use the news drawer',async()=>{
   for(const width of [390,959,1200,1366,1920]){
     const page=await open('north-america/nature',width);
     try{
       assert.equal(page.css('.atlas-desktop-shell','display'),width<1200?'flex':'grid');
       if(width<1200)assert.equal(page.css('.atlas-desktop-shell','flex-direction'),'column');
-      else assert.equal(page.css('.atlas-desktop-shell','grid-template-columns'),width<1600?'clamp(220px,19vw,340px)minmax(0,1fr)':'clamp(300px,23vw,380px)minmax(0,1fr)');
+      else assert.equal(page.css('.atlas-desktop-shell','grid-template-columns'),'0minmax(0,1fr)');
+      assert.equal(page.css('.atlas-news-panel','position')==='fixed',width>=960,`${width}px: drawer only on PC widths`);
       const before=page.snapshot();page.injectUs();assert.deepEqual(page.snapshot(),before,`${width}px unrelated cascade`);
       assert.equal(page.css('.atlas-us-natural-takeaway','display'),'none',`${width}px retains the original natural reading`);
     }finally{await page.window.happyDOM.close();}
   }
   const overview=await open('north-america',1180);
-  try{assert.equal(overview.css('.atlas-desktop-shell','display'),'flex');assert.equal(overview.css('.atlas-news','height'),'300px');}
+  try{assert.equal(overview.css('.atlas-desktop-shell','display'),'flex');assert.equal(overview.css('.atlas-news-panel','position'),'fixed');assert.equal(overview.css('.atlas-news','height'),'0');}
   finally{await overview.window.happyDOM.close();}
 });
 
