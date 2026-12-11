@@ -2,6 +2,7 @@
 import AgroStatistics from './AgroStatistics.astro';
 import OceaniaIndustryCatalog from './OceaniaIndustryCatalog.astro';
 import {oceaniaIndustryCatalog} from '../../data/atlas/oceania-industry-catalog';
+import {oceaniaFarmingRelations,oceaniaFarmingRelationsCheckedAt} from '../../data/atlas/oceania-farming-relations';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AtlasWorkspaceFrame from './AtlasWorkspaceFrame.astro';
 import OceaniaWorkspaceRegionNavigation from './OceaniaWorkspaceRegionNavigation.astro';
@@ -82,6 +83,21 @@ const australiaExportShares=[
     </div>
     </>}
    </aside>
+   {field==='agriculture'&&<section class="oceania-farming-relations" aria-labelledby="oceania-farming-relations-title" data-oceania-farming-relations>
+    <h2 id="oceania-farming-relations-title">分布のつながりを読む</h2>
+    <p class="oceania-farming-relations-intro">産地がそこにある理由を、地図と一緒に読み解く。</p>
+    <div class="oceania-farming-relations-list">{oceaniaFarmingRelations.map(relation=><article class="oceania-farming-relation" id={`relation-${relation.id}`}>
+     <details>
+      <summary><strong>{relation.question}</strong><span>{relation.preview}</span></summary>
+      <p class="oceania-farming-relation-takeaway">{relation.takeaway}</p>
+      <p>{relation.body}</p>
+      <p class="oceania-farming-relation-caveat">{relation.caveat}</p>
+      <a class="oceania-farming-relation-action" href={withBase('/atlas/oceania/agriculture/')+'?'+new URLSearchParams({...relation.params,reading:'selection'}).toString()}>{relation.action} →</a>
+      <p class="oceania-farming-relation-source">出典：{relation.sources.map(source=><a href={source.url} target="_blank" rel="noopener">{source.label}</a>)}</p>
+     </details>
+    </article>)}</div>
+    <p class="oceania-farming-relations-checked">解説確認：{oceaniaFarmingRelationsCheckedAt}。地図は2020年の収穫面積・家畜密度で、問いの答えを数値で証明するものではありません。</p>
+   </section>}
    {field==='agriculture'&&<section class="oceania-export-reading" aria-labelledby="oceania-export-title" data-export-reading>
     <div class="oceania-export-intro"><p class="oceania-export-eyebrow">地図の先を読む · オーストラリア</p><h2 id="oceania-export-title">農業のどれほどが輸出へ向かうか</h2><p>同じ豪州でも品目によって輸出向けの割合は異なります。分布地図の濃さから仕向け先や輸出量は読み取れません。</p></div>
     <div class="oceania-export-chart" role="group" aria-label="豪州の品目別、生産量のうち輸出された割合。2022–23年から2024–25年の3年平均">
