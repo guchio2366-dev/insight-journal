@@ -13,6 +13,7 @@ import AfricaFieldNavigation from '../../../components/atlas/AfricaFieldNavigati
 import AgricultureMapControls from '../../../components/atlas/AgricultureMapControls.astro';
 import AtlasClimatePlot from '../../../components/atlas/AtlasClimatePlot.astro';
 import {africaClimateCities,africaClimateCityCoverage} from '../../../data/atlas/africa-climate-cities';
+import {africaFarmingRelations,africaFarmingRelationsCheckedAt} from '../../../data/atlas/africa-farming-relations';
 import '../../../styles/atlas-explorer.css';
 import '../../../styles/atlas-desktop.css';
 import '../../../styles/atlas-africa.css';
@@ -152,6 +153,21 @@ const initialMarks=initialTheme.marks.map((mark,i)=>{
     </section>
    </aside>
   </div>
+  <section class="africa-farming-relations" aria-labelledby="africa-farming-relations-title" data-africa-farming-relations hidden={state.field!=='agriculture'||state.topic==='forestry'}>
+   <h2 id="africa-farming-relations-title">分布のつながりを読む</h2>
+   <p class="africa-farming-relations-intro">産地がそこにある理由を、地図と一緒に読み解く。</p>
+   <div class="africa-farming-relations-list">{africaFarmingRelations.map(relation=><article class="africa-farming-relation" id={`relation-${relation.id}`} data-africa-farming-relation={relation.id}>
+    <details>
+     <summary><strong>{relation.question}</strong><span>{relation.preview}</span></summary>
+     <p class="africa-farming-relation-takeaway">{relation.takeaway}</p>
+     <p>{relation.body}</p>
+     <p class="africa-farming-relation-caveat">{relation.caveat}</p>
+     <p class="africa-farming-relation-actions"><a href={withBase('/atlas/africa/')+'?'+new URLSearchParams(relation.params).toString()}>{relation.action} →</a><a href={withBase('/atlas/africa/')+'?'+new URLSearchParams(relation.natureParams).toString()}>{relation.natureAction} →</a></p>
+     <p class="africa-farming-relation-source">出典：{relation.sources.map(source=><a href={source.url} target="_blank" rel="noopener">{source.label}</a>)}</p>
+    </details>
+   </article>)}</div>
+   <p class="africa-farming-relations-checked">解説確認：{africaFarmingRelationsCheckedAt}。地図は2020年の収穫面積・家畜密度のモデル推定で、問いの答えを数値で証明するものではありません。</p>
+  </section>
   <section class="africa-industry-statistics" data-africa-industry-statistics hidden aria-label="アフリカ主要産業の出典付き統計"></section>
   <AgroStatistics scope="アフリカ" {countries} topics={['maize','rice','wheat','cassava','coffee','tea','cattle','goats','sheep']} />
   <section class="africa-regional-statistics" data-africa-regional-statistics hidden aria-label="地域の農畜産統計"></section>

@@ -723,3 +723,22 @@
 @media(min-width:1200px){.africa-atlas[data-field=industry] .africa-map-frame{height:clamp(330px,calc(100dvh - 300px),760px);min-height:330px}.africa-atlas[data-field=industry] .africa-map-frame>.africa-map{height:100%;min-height:0;max-height:none}}
 
 [data-africa-general-map-frame][hidden],[data-africa-industry-map-frame][hidden]{display:none!important}
+
+.africa-farming-relations{margin-top:16px;padding:16px 20px 12px;border:1px solid #c7ccbf;background:#fffefa;color:#24343a;max-width:100%;min-width:0}
+.africa-farming-relations h2{margin:0 0 4px;font-size:20px;line-height:1.4}
+.africa-farming-relations-intro{margin:0 0 10px;font-size:14px;color:#4b5e60}
+.africa-farming-relations-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px;align-items:start}
+.africa-farming-relation{border-top:1px solid #d1d8d3;scroll-margin-top:80px}
+.africa-farming-relation summary{display:block;min-height:44px;padding:8px 0;cursor:pointer;list-style:none}
+.africa-farming-relation summary::-webkit-details-marker{display:none}
+.africa-farming-relation summary strong{display:block;font-size:15px;line-height:1.55}
+.africa-farming-relation summary strong::before{content:'＋';font-size:12px;margin-right:4px}
+.africa-farming-relation details[open] summary strong::before{content:'−'}
+.africa-farming-relation summary span{display:block;font-size:13px;line-height:1.6;color:#4b5e60}
+.africa-farming-relation p{margin:6px 0;font-size:14px;line-height:1.8}
+.africa-farming-relation .africa-farming-relation-takeaway{font-weight:700;color:#294749}
+.africa-farming-relation .africa-farming-relation-caveat,.africa-farming-relation .africa-farming-relation-source,.africa-farming-relations-checked{font-size:12px;line-height:1.7;color:#4b5e60}
+.africa-farming-relation-source a{margin-right:10px}
+.africa-farming-relation-actions{display:flex;flex-wrap:wrap;gap:4px 18px}
+.africa-farming-relation-actions a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:700;color:#294749}
+@media(max-width:900px){.africa-farming-relations-list{grid-template-columns:1fr}.africa-farming-relations{padding:12px 14px}}
