@@ -123,7 +123,13 @@ test('direct field routes start with the full regional frame and overview, inclu
    assert.ok(root.querySelector('[data-theme-title]').textContent.startsWith('オセアニアの'));
    assert.equal(root.querySelectorAll('[data-theme][aria-pressed="true"]').length,0);
    const map=root.querySelector('[data-primary-map] svg');
-   assert.equal(map.getAttribute('viewBox'),'0 35 1100 710');
+   if(field==='agriculture'){
+    // Farming opens on Australia, New Zealand and Melanesia, where the saved products are.
+    const [x,y,w,h]=map.getAttribute('viewBox').split(' ').map(Number);
+    assert.ok(w<1100&&h<710,'Farming frame is closer than the whole Pacific');
+    // Projected positions of Perth, Darwin, Hobart, Invercargill, Port Moresby, Honiara and Suva.
+    for(const [px,py] of [[50,519],[179,342],[320,619],[500,651],[319,314],[428,314],[587,393]])assert.ok(px>=x&&px<=x+w&&py>=y&&py<=y+h,`farming frame keeps ${px},${py}`);
+   }else assert.equal(map.getAttribute('viewBox'),'0 35 1100 710');
    assert.equal(map.querySelectorAll('.oceania-country').length,25,'All mapped country outlines remain in the full-region scene');
    if(field!=='agriculture')for(const code of ['MNP','PCN'])assert.ok(map.querySelector(`.oceania-country[data-map-place="${code}"]`),`${code} remains in the regional frame`);
    if(field==='industry'){
