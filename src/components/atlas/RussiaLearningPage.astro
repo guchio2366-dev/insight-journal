@@ -16,6 +16,7 @@ import {renderRussiaWorkspaceLegend} from '../../scripts/atlas-russia-learning';
 import {russiaWheatWorldShare} from '../../data/atlas/russia-wheat-world-share';
 import {russiaFarmingProductCandidates} from '../../data/atlas/russia-farming-products';
 import RussiaForestryStatistics from './RussiaForestryStatistics.astro';
+import {russiaFarmingRelations,russiaFarmingRelationsCheckedAt} from '../../data/atlas/russia-farming-relations';
 type RussiaField=keyof typeof russiaFields;
 interface Props {field?:RussiaField;overview?:boolean}
 const {field='nature',overview=false}=Astro.props;
@@ -67,6 +68,21 @@ const usdaWheatUrl='https://apps.fas.usda.gov/newgainapi/api/Report/DownloadRepo
     {field==='agriculture'&&!overview?<div class="russia-reading-scroll" tabindex="0" aria-label="地理の読み取りと詳しい資料"><p class="russia-farming-geography" data-geography-reading>{getRussiaFarmingGeography(layer.id,state.place)}</p><div class="russia-learning-detailed-readings"><details class="russia-learning-explanation"><summary>資料・表示方法の詳細</summary><p data-explanation>{fieldOverview.explanation}</p><p class="russia-legend-resolution" data-legend-resolution hidden={!layer.resolution}>{layer.resolution}</p><div class="russia-learning-coverage"><h3>この地図で読める範囲</h3><p data-coverage>{russiaCoverage(layer,state)}</p></div></details><details class="russia-learning-social"><summary>社会・制度とのつながりを読む</summary><p data-social-context>{theme.social}</p></details></div></div>:(<div class="russia-reading-scroll" tabindex="0" aria-label="選んだ場所の詳しい説明">{!overview&&<><p class="russia-legend-resolution" data-legend-resolution hidden={!layer.resolution}>{layer.resolution}</p><div class="russia-learning-coverage"><h3>この地図で読める範囲</h3><p data-coverage>{russiaCoverage(layer,state)}</p></div><details class="russia-climate-dictionary" data-climate-dictionary hidden={layer.field!=='nature'}><summary data-legend-dictionary-summary>気候区分のコードと名前</summary><div class="russia-learning-legend" data-primary-legend-definitions set:html={renderRussiaLegend(layer)}></div></details></>}  <div class="russia-learning-detailed-readings"><details class="russia-learning-explanation" open={field==='industry'}><summary>選んだ場所と分布を詳しく読む</summary><p data-explanation>{fieldOverview.explanation}</p></details><details class="russia-learning-social"><summary>社会・制度とのつながりを読む</summary><p data-social-context>{theme.social}</p></details></div>
 </div>)}
    </aside>
+   {field==='agriculture'&&!overview&&<section class="russia-farming-relations" aria-labelledby="russia-farming-relations-title" data-russia-farming-relations>
+    <h2 id="russia-farming-relations-title">分布のつながりを読む</h2>
+    <p class="russia-farming-relations-intro">産地がそこにある理由を、地図と一緒に読み解く。</p>
+    <div class="russia-farming-relations-list">{russiaFarmingRelations.map(relation=><article class="russia-farming-relation" id={`relation-${relation.id}`}>
+     <details>
+      <summary><strong>{relation.question}</strong><span>{relation.preview}</span></summary>
+      <p class="russia-farming-relation-takeaway">{relation.takeaway}</p>
+      <p>{relation.body}</p>
+      <p class="russia-farming-relation-caveat">{relation.caveat}</p>
+      <a class="russia-farming-relation-action" href={withBase('/atlas/russia/agriculture/')+'?'+new URLSearchParams(relation.params).toString()}>{relation.action} →</a>
+      <p class="russia-farming-relation-source">出典：{relation.sources.map(source=><a href={source.url} target="_blank" rel="noopener">{source.label}</a>)}</p>
+     </details>
+    </article>)}</div>
+    <p class="russia-farming-relations-checked">解説確認：{russiaFarmingRelationsCheckedAt}。地図は2020年の収穫面積・家畜密度で、問いの答えを数値で証明するものではありません。</p>
+   </section>}
    {field==='agriculture'&&!overview&&<section class="russia-farming-trade-grid" aria-label="小麦の供給・輸出先・世界生産量比">
     <div class="russia-farming-trade-brief"><h2>小麦の用途・行先</h2><p>2020/21年度の全国需給表。食用・飼料・輸出への利用を示します。各項目は独立した量で、2020年の収穫量を分割した割合ではありません。</p><div class="russia-wheat-use-bars">{wheatUseRows.map(item=><div><span>{item.label}</span><strong>{wheatNumber.format(item.millionTonnes)}百万t</strong><i style={`--use-width:${item.millionTonnes/39.5*100}%`}></i></div>)}</div><p class="russia-trade-source"><a href={usdaWheatUrl}>USDA FAS・小麦需給表</a>（2021年報告）。産地別の経路は示しません。</p></div>
     <div class="russia-farming-trade-brief"><h2>小麦の輸出先</h2><p><a href={usdaWheatUrl}>USDAの2021年報告</a>は、2020年7月〜2021年2月にエジプトとトルコを主な輸出先として挙げています。</p><p>同じ期間の全相手国別総量が未収録のため、構成比の円グラフは示せません。現在の仕向け先とも異なります。</p></div>

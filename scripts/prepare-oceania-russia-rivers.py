@@ -17,6 +17,9 @@ SOURCE_SHA = "f286e0ce978fde999ca2d7a78c764be08542e19b63cded52b05c12d5173ccc51"
 RIVERS = {
     "russia": ["Volga", "Ob", "Yenisey", "Lena", "Amur"],
     "oceania": ["Murray", "Darling", "Waikato"],
+    # The farming base adds the Don and Irtysh, which run through the wheat
+    # belt, and drops the northern Yenisey and Lena.
+    "russia-farming": ["Volga", "Don", "Ob", "Irtysh", "Amur"],
 }
 
 
@@ -35,8 +38,11 @@ def main() -> None:
     for region, names in RIVERS.items():
         records = []
         for name in names:
+            # The farming base also keeps the reservoir reaches (Lake
+            # Centerline), so the Volga and Don read as one continuous river.
+            classes = {"River", "Lake Centerline"} if region == "russia-farming" else {"River"}
             matching = [f for f in features if f["properties"].get("name_en") == name
-                        and f["properties"].get("featurecla") == "River"]
+                        and f["properties"].get("featurecla") in classes]
             if not matching:
                 raise ValueError("Named source river is absent: " + name)
             lines = [line for feature in matching for line in feature["geometry"]["coordinates"]]
@@ -45,7 +51,7 @@ def main() -> None:
             longest = max(lines, key=len)
             records.append({"name": name, "lines": lines, "labelPosition": longest[len(longest) // 2],
                             "sourceFeatures": len(matching)})
-        output = {"schemaVersion": 1, "region": region, "publisher": "Natural Earth",
+        output = {"schemaVersion": 1, "region": region.split("-")[0], "publisher": "Natural Earth",
                   "edition": "1:50m v5.1.2", "license": "Public domain",
                   "sourceUrl": SOURCE_URL, "sourceSha256": SOURCE_SHA,
                   "use": "Selected named river centreline positions only. No flow direction, mouth, discharge, basin boundary, present-day survey accuracy, or completeness claim.",

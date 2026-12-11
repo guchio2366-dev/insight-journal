@@ -160,3 +160,28 @@ test('industry connects ten representative locations while national output and r
  assert.equal(api.createRussiaState('?industryLocation=unknown','industry').industryLocation,undefined);
  assert.match(russiaIndustryMarks.find(m=>m.id==='kuzbass-coal').reading,/全国.*ショートトン/);assert.match(russiaIndustryMarks.find(m=>m.id==='omsk-refining').reading,/2025年推定.*実際の処理量/);
 });
+
+test('Russia farming opens on the wheat and cattle belt with river and region names under the farming names',async()=>{
+ const state=api.createRussiaState('','agriculture'),frame=api.russiaFrame(state);
+ assert.ok(frame[2]<900&&frame[3]<450,'closer than the whole country');
+ assert.ok(frame[1]>=0&&frame[1]+frame[3]<=geo.russiaHeight+0.01,'frame stays inside the map');
+ assert.ok(Math.abs(frame[2]/frame[3]-geo.russiaWidth/geo.russiaHeight)<0.01,'same aspect as the whole map');
+ // Western border, Caucasus, Omsk, Altai, Amur and Yakutsk all stay in view.
+ for(const point of [[28,54],[41,43.5],[73.4,55],[84,51],[128,50],[129.7,62]]){const [x,y]=geo.projectRussia(point);assert.ok(x>=frame[0]&&x<=frame[0]+frame[2]&&y>=frame[1]&&y<=frame[1]+frame[3],String(point));}
+ assert.deepEqual(api.russiaFrame({...state,field:'nature'}),[0,0,geo.russiaWidth,geo.russiaHeight]);
+ const svg=api.renderRussiaScene(api.getRussiaLayer('farming-all'),state,'primary',{width:1200,height:560});
+ const river=svg.indexOf('data-farming-rivers'),place=svg.indexOf('data-farming-place');
+ assert.ok(river>0&&place>river,'base names are drawn under the farming names');
+ for(const name of ['Volga','Don','Ob','Irtysh','Amur'])assert.match(svg,new RegExp(`data-farming-river="${name}"`));
+ for(const id of ['central-black-earth','west-siberian-plain','volga','ob'])assert.match(svg,new RegExp(`data-farming-base-label="${id}"`));
+ const rivers=json('public/assets/atlas/russia-farming-rivers-v1.json');
+ assert.equal(rivers.sourceSha256,'f286e0ce978fde999ca2d7a78c764be08542e19b63cded52b05c12d5173ccc51');
+ assert.deepEqual(rivers.rivers.map(r=>r.name),['Volga','Don','Ob','Irtysh','Amur']);
+ const {russiaFarmingRelations,russiaFarmingRelationsCheckedAt}=await bundled('src/data/atlas/russia-farming-relations.ts');
+ assert.match(russiaFarmingRelationsCheckedAt,/^\d{4}-\d{2}-\d{2}$/);assert.ok(russiaFarmingRelations.length>=3);
+ for(const relation of russiaFarmingRelations){
+  assert.ok(relation.sources.length>0&&relation.sources.every(s=>s.url.startsWith('https://')),relation.id);
+  const linked=api.createRussiaState('?'+new URLSearchParams(relation.params).toString(),'agriculture');
+  assert.equal(linked.layer,relation.params.layer);assert.equal(linked.compareLayer,relation.params.compare);assert.equal(linked.comparison,true);
+ }
+});

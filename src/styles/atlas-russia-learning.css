@@ -432,3 +432,22 @@
 }
 
 @media(max-width:600px){.russia-learning[data-field=industry] .russia-region-marker{display:none}.russia-workspace .russia-learning[data-field=industry] .russia-learning-scene{height:400px;min-height:400px;max-height:none;aspect-ratio:auto}}
+
+.russia-farming-relations{grid-column:1/-1;padding:16px 20px 12px;border:1px solid #cbd7cc;background:#fffefa;color:#24343a}
+.russia-farming-relations h2{margin:0 0 4px;font-family:var(--serif);font-size:20px;line-height:1.4}
+.russia-farming-relations-intro{margin:0 0 10px;font-size:14px;color:#4b5e60}
+.russia-farming-relations-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px;align-items:start}
+.russia-farming-relation{border-top:1px solid #d1d8d3;scroll-margin-top:80px}
+.russia-farming-relation summary{display:block;min-height:44px;padding:8px 0;cursor:pointer;list-style:none}
+.russia-farming-relation summary::-webkit-details-marker{display:none}
+.russia-farming-relation summary strong{display:block;font-size:15px;line-height:1.55}
+.russia-farming-relation summary strong::before{content:'＋';font-size:12px;margin-right:4px}
+.russia-farming-relation details[open] summary strong::before{content:'−'}
+.russia-farming-relation summary span{display:block;font-size:13px;line-height:1.6;color:#4b5e60}
+.russia-farming-relation p{margin:6px 0;font-size:14px;line-height:1.8}
+.russia-farming-relation .russia-farming-relation-takeaway{font-weight:700;color:#294749}
+.russia-farming-relation .russia-farming-relation-caveat,.russia-farming-relation .russia-farming-relation-source,.russia-farming-relations-checked{font-size:12px;line-height:1.7;color:#4b5e60}
+.russia-farming-relation-source a{margin-right:10px}
+.russia-farming-relation-action{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:700;color:#294749}
+@media(max-width:1100px){.russia-farming-relations-list{grid-template-columns:1fr}}
+@media(max-width:760px){.russia-farming-relations{padding:12px 14px}}

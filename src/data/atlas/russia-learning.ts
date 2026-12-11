@@ -12,6 +12,7 @@ import centres from '../../../public/assets/atlas/russia-population-v1/centres.j
 import {russiaIndustryMarks,russiaIndustryReadings,russiaIndustryMarkSectors,russiaIndustrySectors,type RussiaIndustrySector} from './russia-industry-reading';
 import {russiaPath,projectRussia,russiaWidth,russiaHeight,russiaFrameForBounds} from '../../lib/atlas-russia-geometry';
 import {withBase} from '../../lib/urls';
+import farmingRivers from '../../../public/assets/atlas/russia-farming-rivers-v1.json';
 import {physicalLayer,regionalRiverLayer,renderRegionalRivers,renderRegionalPrecipitationLabels} from './oceania-russia-physical';
 
 export type RussiaField='nature'|'agriculture'|'industry'|'population';
@@ -23,7 +24,7 @@ export type RussiaTheme={id:string;field:RussiaField;title:string;takeaway:strin
 export const russiaFields:Record<RussiaField,{label:string;title:string}>={nature:{label:'自然環境',title:'寒さと生育期、広い国土の違いを読む'},agriculture:{label:'農林畜産業',title:'小麦と牛の分布を、気候・市場とつなぐ'},industry:{label:'主要産業',title:'資源の場所と、加工・港・市場をつなぐ'},population:{label:'人口・社会',title:'西の集積と、シベリア・極東の都市を読む'}};
 export const russiaOverviewReadings:Record<RussiaField,{title:string;takeaway:string;explanation:string}>={
  nature:{title:'ロシアの自然環境を読む',takeaway:'高緯度の寒さ、シベリア内陸の大きな年較差、極東の雨の季節差を比べます。都市名を選ぶと、生育期・水利用・暮らしにつながる雨温図と理由を読めます。',explanation:'1991–2020年の気候区分を全域で表示します。場所やテーマを選ぶと理由の説明に切り替わり、全域の分布は残ります。気候分類は年降水量や現在の天候ではありません。名称付きの観測所を選ぶと、同じ表示範囲のまま雨温図と気候の理由を読めます。高緯度・内陸性・極東の季節風による違いを比べます。年降水量と標高は地図の分布で選べます。主要河川の位置は地図で選べます。流向・河口、流域・地下水の資料は未整備です。'},
- agriculture:{title:'ロシアの農林業を読む',takeaway:'小麦の正の収穫面積は南西部のロストフ付近と西シベリア南部のオムスク付近で確認できます。牛も両地域に分布し、東部のヤクーツク付近には低密度の正値があります。',explanation:'南西部のロストフ周辺は冬小麦の栽培地帯です。秋に播いて冬を越し、翌夏に収穫します。一方、寒さの厳しい西シベリア南部では春小麦が主で、春に播いて夏に育てます。USDA FASの地域別報告は、南部の冬小麦とシベリアの春小麦を区別しています。牛は飼料と冬の飼育設備を必要とし、肉・乳に利用されます。2020年のモデル分布で、緑の面は小麦の収穫面積（ha／元5分セル）、青い点の濃さは牛の密度（頭／km²）です。点は個体数ではなく、互いに足せる量でもありません。品目を選ぶとその数量色を強調し、他の分布と表示範囲を残します。輪郭は正の値がある元セルの外周で、実際の農場境界ではありません。保存済みの全域分布は小麦・牛の2品目で、他の品目の全国分布格子は未収録です。未収録を栽培・飼育ゼロとは扱いません。林業は別ページに西部の2021年樹木被覆と南部の2020年森林参考図があります。全域の森林分布は未整備です。'},
+ agriculture:{title:'ロシアの農林業を読む',takeaway:'小麦は南西部のロストフ付近から西シベリア南部のオムスク付近へ続く黒土の帯に集まり、牛はその帯を中心に、北東のヤクーツク付近まで薄く広がります。冬の寒さが、秋まきと春まきを分けます。',explanation:'南西部のロストフ周辺は冬小麦の栽培地帯です。秋に播いて冬を越し、翌夏に収穫します。一方、寒さの厳しい西シベリア南部では春小麦が主で、春に播いて夏に育てます。USDA FASの地域別報告は、南部の冬小麦とシベリアの春小麦を区別しています。牛は飼料と冬の飼育設備を必要とし、肉・乳に利用されます。2020年のモデル分布で、緑の面は小麦の収穫面積（ha／元5分セル）、青い点の濃さは牛の密度（頭／km²）です。点は個体数ではなく、互いに足せる量でもありません。品目を選ぶとその数量色を強調し、他の分布と表示範囲を残します。輪郭は正の値がある元セルの外周で、実際の農場境界ではありません。保存済みの全域分布は小麦・牛の2品目で、他の品目の全国分布格子は未収録です。未収録を栽培・飼育ゼロとは扱いません。林業は別ページに西部の2021年樹木被覆と南部の2020年森林参考図があります。全域の森林分布は未整備です。'},
  industry:{title:'資源・製造・サービスの産業を読む',takeaway:'西シベリアの石油、ヤマロのガス、クズバスの石炭とノリリスクの金属に、チェレポヴェツの鋼材、チェルヌイのトラック製造、欧州側の管理と北西・極東の港を重ねます。',explanation:'採掘・利用可能な状態への精製、鋼材の製造、管理・物流を分けて読みます。点は10件の代表位置で、鉱床境界や量の比例記号ではありません。数量の年・単位・全国/施設の範囲は各地点の本文で確認します。印のない産業や都市はゼロではありません。'},
  population:{title:'ロシアの人口分布を読む',takeaway:'欧州側の集積とシベリア・極東の居住を、都市・交通・公共サービスとのつながりから比べます。',explanation:'全域の2020年モデル人口密度と都市中心の位置を表示します。密度と都市中心の人口は単位・範囲が異なり、市の行政人口や現在の人口とは一致しません。地域を選んでも他地域の分布は残ります。人種・民族・宗教の分布資料は未整備です。'},
 };
@@ -103,6 +104,14 @@ export function createRussiaState(search:string,field:RussiaField='nature'):Russ
 export function russiaFrame(state:RussiaState):number[]{
  if(state.scope==='region')return russiaRegions.find(r=>r.code===state.place)?.extent??[0,0,russiaWidth,russiaHeight];
  if(state.scope==='theme'){const selected=russiaRegions.filter(r=>getRussiaTheme(state).regionCodes.includes(r.code));if(selected.length<3&&selected.length)return russiaFrameForBounds([Math.min(...selected.map(r=>r.bounds[0])),Math.min(...selected.map(r=>r.bounds[1])),Math.max(...selected.map(r=>r.bounds[2])),Math.max(...selected.map(r=>r.bounds[3]))]);}
+ // The farming page opens on the wheat and cattle belt from the western border
+ // to the Amur, leaving out the Arctic coast and the far north-east.
+ if(state.field==='agriculture'){
+  const [fx,fy]=projectRussia([22,68]),[fx2,fy2]=projectRussia([140,41]);
+  let w=fx2-fx,h=fy2-fy;w=Math.max(w,h*russiaWidth/russiaHeight);h=w*russiaHeight/russiaWidth;
+  const y=Math.min(Math.max((fy+fy2-h)/2,0),russiaHeight-h);
+  return [(fx+fx2-w)/2,y,w,h];
+ }
  return [0,0,russiaWidth,russiaHeight+(state.field==='industry'?140:0)];
 }
 export function russiaScopeName(state:RussiaState):string{
@@ -131,6 +140,54 @@ function renderRussiaFarmingLegend(layer:RussiaLayer):string{
  return group('wheat',`小麦 · ha／元5分セル（${focusedCattle?'緑の輪郭':'緑の面'}）`,cropKey,focusedCattle?'farming-outline':'square')
   +group('cattle',`牛 · 頭／km²（${focusedCattle?'数量色':'青い点の濃さ'}）`,cattleKey,focusedCattle?'square':'farming-dot',focusedCattle?[]:texture.alphas)
   +`<p class="russia-farming-status-key"><i class="russia-legend-mark square" style="--mark:#f6f5eb"></i>${focusedCattle?'牛':'小麦'}の白い面＝有効0、<i class="russia-legend-mark ${combined?'square':'missing'}" style="--mark:${combined?'#e5e9e6':'#f2f1e8'}"></i>${focusedCattle?'牛':'小麦'}の灰色${combined?'の面':'斜線'}＝未収録。${focusedCattle?'小麦の輪郭は正の収穫面積の範囲です。':`<br><i class="russia-legend-mark farming-zero"></i>牛の有効0は点を描きません。<i class="russia-legend-mark farming-missing"></i>薄い逆向き斜線＝牛の未収録。青い点は個体数ではありません。`}輪郭の外を生産ゼロとは判断しません。</p><p class="russia-farming-status-key"><i class="russia-legend-mark disputed" style="--mark:#f1efe8"></i>資料上の係争区分</p>`;
+}
+// Region and river names drawn under the farming names, as on the North
+// America map: they say which plain or river a wheat or cattle area lies on.
+export const russiaFarmingBaseLabels=[
+ {id:'central-black-earth',lines:['中央黒土地域'],coordinates:[37.4,52.9]},
+ {id:'north-caucasus',lines:['北カフカス'],coordinates:[43.2,44.2]},
+ {id:'urals',lines:['ウラル山脈'],coordinates:[59.3,60.5]},
+ {id:'west-siberian-plain',lines:['西シベリア平原'],coordinates:[71.5,62.6]},
+ {id:'altai',lines:['アルタイ'],coordinates:[85,51.2]},
+ {id:'kazakhstan',lines:['カザフスタン'],coordinates:[67.5,48.2],context:true},
+ {id:'amur-oblast',lines:['アムール州'],coordinates:[127.6,52.6]},
+ {id:'volga',lines:['ヴォルガ川'],coordinates:[47.6,52.4],river:true},
+ {id:'don',lines:['ドン川'],coordinates:[42.6,50.3],river:true},
+ {id:'ob',lines:['オビ川'],coordinates:[79.5,58.6],river:true},
+ {id:'irtysh',lines:['イルティシ川'],coordinates:[70.2,57.6],river:true},
+ {id:'amur',lines:['アムール川'],coordinates:[134.2,48.6],river:true},
+] as const;
+type RussiaBasePlacement={id:string;lines:readonly string[];kind:'area'|'river'|'context';x:number;y:number;w:number;h:number};
+function layoutRussiaFarmingBase(frame:number[],scale:number,obstacles:number[][],anchors:number[][]):RussiaBasePlacement[]{
+ const size=12*scale,placed:RussiaBasePlacement[]=[];
+ const hits=(left:number,top:number,w:number,h:number,[bx,by,bw,bh]:number[],pad:number)=>left<bx+bw+pad&&left+w+pad>bx&&top<by+bh+pad&&top+h+pad>by;
+ for(const label of russiaFarmingBaseLabels){
+  const [ax,ay]=projectRussia([...label.coordinates]);
+  const w=Math.max(...label.lines.map(line=>line.length))*size,h=label.lines.length*size*1.15;
+  // Try the stated position, then a short shift, so a name stays on its own
+  // plain or river and never covers a farming name or its anchor.
+  const spot=[[0,0],[0,-1.3*h],[0,1.3*h]].map(([dx,dy])=>[ax+dx,ay+dy]).find(([x,y])=>{
+   const left=x-w/2,top=y-h/2;
+   if(left<frame[0]||top<frame[1]||left+w>frame[0]+frame[2]||top+h>frame[1]+frame[3])return false;
+   if(obstacles.some(box=>hits(left,top,w,h,box,4*scale)))return false;
+   if(placed.some(p=>hits(left,top,w,h,[p.x-p.w/2,p.y-p.h/2,p.w,p.h],3*scale)))return false;
+   return !anchors.some(([px,py])=>px>left-4*scale&&px<left+w+4*scale&&py>top-4*scale&&py<top+h+4*scale);
+  });
+  if(spot)placed.push({id:label.id,lines:label.lines,kind:'river' in label?'river':'context' in label?'context':'area',x:spot[0],y:spot[1],w,h});
+ }
+ return placed;
+}
+function renderRussiaFarmingBase(placed:RussiaBasePlacement[],scale:number,clip:string):string{
+ const rivers=farmingRivers.rivers.map(river=>{
+  const d=river.lines.map(line=>line.map((point,i)=>{const [x,y]=projectRussia(point);return `${i?'L':'M'}${x.toFixed(2)},${y.toFixed(2)}`;}).join('')).join('');
+  return `<path data-farming-river="${escape(river.name)}" d="${d}" fill="none" stroke="#24658c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+ }).join('');
+ const size=12*scale,colors={area:'#4d5c5b',river:'#164d6f',context:'#7a7f78'};
+ const names=placed.map(({id,lines,kind,x,y})=>{
+  const tspans=lines.map((line,i)=>`<tspan x="${x.toFixed(2)}" dy="${i?(size*1.15).toFixed(2):(-(lines.length-1)*size*1.15/2).toFixed(2)}">${escape(line)}</tspan>`).join('');
+  return `<text data-farming-base-label="${id}" x="${x.toFixed(2)}" y="${y.toFixed(2)}" text-anchor="middle" dominant-baseline="central" font-size="${size.toFixed(2)}" fill="${colors[kind]}" stroke="#fffefa" stroke-width="${(2.6*scale).toFixed(2)}" stroke-opacity=".9" paint-order="stroke" letter-spacing=".04em">${tspans}</text>`;
+ });
+ return `<g data-farming-base="true" style="pointer-events:none"><g data-farming-rivers="true" opacity=".85">${rivers}</g>${names.join('')}</g>`;
 }
 export function renderRussiaScene(layer:RussiaLayer,state:RussiaState,sceneId='primary',screen={width:640,height:320}):string{
  const frame=russiaFrame(state),scale=1/Math.min(Math.max(screen.width,1)/frame[2],Math.max(screen.height,1)/frame[3]),clip='russia-clip-'+sceneId,missingId='russia-missing-'+sceneId,disputedId='russia-disputed-'+sceneId;
@@ -165,9 +222,10 @@ export function renderRussiaScene(layer:RussiaLayer,state:RussiaState,sceneId='p
 
  if(layer.id==='density'||layer.kind==='cities')for(const c of centres.centres){const [x,y]=projectRussia(c.coordinates);if(!inFrame([x,y]))continue;const radius=layer.kind==='cities'?Math.sqrt(c.population/15000000)*18:2.3;marks+=`<circle cx="${x}" cy="${y}" r="${radius*scale}" fill="#653e82" fill-opacity=".65" stroke="#fff" stroke-width=".5" vector-effect="non-scaling-stroke"><title>${escape((cityNames[c.name]??c.name)+'：'+Math.round(c.population).toLocaleString()+'人、2020年・2025年都市範囲')}</title></circle>`;if(cityNames[c.name]){annotations.push([safeStart(x+5*scale,cityNames[c.name]),y-23*scale,(cityNames[c.name].length*14+8)*scale,24*scale]);marks+=`<text x="${safeStart(x+5*scale,cityNames[c.name])}" y="${y-6*scale}" font-size="${14*scale}">${escape(cityNames[c.name])}</text>`;}}
  if(layer.field==='agriculture'){
+  let farmingLabels='';const farmingAnchors:number[][]=[];
   for(const place of russiaFarmingPlaces){
    if(state.single&&place.product!==layer.id)continue;
-   const [x,y]=projectRussia([...place.coordinates]);if(!inFrame([x,y]))continue;
+   const [x,y]=projectRussia([...place.coordinates]);if(!inFrame([x,y]))continue;farmingAnchors.push([x,y]);
    const crop=place.product==='wheat',color=crop?'#4f7e3d':'#376d91',label=(crop?'小麦':'牛')+'｜'+place.name,width=(label.length*14+18)*scale,height=26*scale;
    const left=Math.max(frame[0]+4*scale,Math.min(x-width/2,frame[0]+frame[2]-width-4*scale));
    let top=Math.max(frame[1]+8*scale,Math.min(y+place.offset*scale-height/2,frame[1]+frame[3]-height-54*scale));
@@ -178,9 +236,11 @@ export function renderRussiaScene(layer:RussiaLayer,state:RussiaState,sceneId='p
    annotations.push([left,top,width,height]);
    const icon=crop?'<path d="M0 7V-7M0-4L-4-7M0 0L-4-3M0 4L-4 1M0-2L4-5M0 2L4-1" fill="none" stroke="currentColor" stroke-width="1.7"/>':'<path d="M-5-3L-8-6M5-3L8-6M-5-2L-8 0M5-2L8 0M-5-3Q0-5 5-3L4 5Q0 8-4 5Z" fill="#eef5f8" stroke="currentColor" stroke-width="1.4"/><circle cx="-2" cy="1" r=".8" fill="currentColor"/><circle cx="2" cy="1" r=".8" fill="currentColor"/>';
    const annotationOpacity=layer.id==='farming-all'||layer.id===place.product?1:.32;
-   marks+=`<g class="russia-farming-place" data-farming-place="${place.id}" data-place-product="${place.product}" opacity="${annotationOpacity}" style="color:${color}"><title>${escape(label+'：2020年の保存格子で正の値がある代表位置。実際の農場境界・全国順位ではありません。')}</title><path d="M${x} ${y}L${left+width/2} ${top+height/2}" stroke="${color}" stroke-width=".8" vector-effect="non-scaling-stroke"/><g transform="translate(${x},${y}) scale(${scale})">${icon}</g><rect x="${left}" y="${top}" width="${width}" height="${height}" rx="${3*scale}" fill="#fffef7" fill-opacity=".92" stroke="${color}" stroke-opacity=".5" stroke-width=".6" vector-effect="non-scaling-stroke"/><text x="${left+width/2}" y="${top+height/2}" text-anchor="middle" dominant-baseline="central" font-size="${14*scale}" fill="${color}">${escape(label)}</text></g>`;
+   farmingLabels+=`<g class="russia-farming-place" data-farming-place="${place.id}" data-place-product="${place.product}" opacity="${annotationOpacity}" style="color:${color}"><title>${escape(label+'：2020年の保存格子で正の値がある代表位置。実際の農場境界・全国順位ではありません。')}</title><path d="M${x} ${y}L${left+width/2} ${top+height/2}" stroke="${color}" stroke-width=".8" vector-effect="non-scaling-stroke"/><g transform="translate(${x},${y}) scale(${scale})">${icon}</g><rect x="${left}" y="${top}" width="${width}" height="${height}" rx="${3*scale}" fill="#fffef7" fill-opacity=".92" stroke="${color}" stroke-opacity=".5" stroke-width=".6" vector-effect="non-scaling-stroke"/><text x="${left+width/2}" y="${top+height/2}" text-anchor="middle" dominant-baseline="central" font-size="${14*scale}" fill="${color}">${escape(label)}</text></g>`;
   }
-  for(const region of russiaRegions){const [x,y]=projectRussia([region.label[0],region.label[1]+9]);if(inFrame([x,y]))marks+=`<text class="russia-farming-geography-label" x="${x}" y="${y}" text-anchor="middle" font-size="${13*scale}">${escape(region.name)}</text>`;}
+  // Farming names keep their places; region and river names fill the room left.
+  marks+=renderRussiaFarmingBase(layoutRussiaFarmingBase(frame,scale,annotations,farmingAnchors),scale,clip)+farmingLabels;
+  for(const region of russiaRegions){const [x,y]=projectRussia([region.label[0],region.label[1]+9]);if(state.scope!=='all'&&inFrame([x,y]))marks+=`<text class="russia-farming-geography-label" x="${x}" y="${y}" text-anchor="middle" font-size="${13*scale}">${escape(region.name)}</text>`;}
  }
   const regionMarkers=(layer.field==='agriculture'||layer.kind==='places'?[]:russiaRegions.filter(r=>state.scope==='all'||(state.scope==='region'?r.code===state.place:getRussiaTheme(state).regionCodes.includes(r.code)))).map(r=>{
    const [x,y]=projectRussia(r.label);if(!inFrame([x,y]))return '';
