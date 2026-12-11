@@ -16,6 +16,7 @@ docs/
       <下位地域>/                アジア（east・southeast・south-central）、北米（us・canada・mexico）
     fields/<分野>/               分野ごとの共通設計（nature・agriculture・industry・population）
     common/                      地域をまたぐ品質基準・統合・軽量化・CI
+      map-building-playbook.md   地図づくりの手引き（北米を手本にした手順と決めごと）
   qa/  review/  reviews/  images/  data/   検証の成果物（スクリプト・テスト・CIが参照するため位置を固定）
 ```
 
