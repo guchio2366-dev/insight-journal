@@ -9,7 +9,7 @@
 
 ## 現在の到達点
 
-地域展開の品質基準（米国との操作・表示の一致）、検証済み地域地図の統合（2026-10-11）、軽量化（2026-10-15）、E2EとCIの調査（2026-10-15）を記録。共通の書き方は `docs/atlas-editorial-and-map-guidelines.md`。
+地域展開の品質基準（米国との操作・表示の一致）、検証済み地域地図の統合（2026-10-11）、軽量化（2026-10-15）、E2EとCIの調査（2026-10-15）を記録。共通の書き方は `docs/atlas-editorial-and-map-guidelines.md`。地図を作る手順（取得→加工→出典記録→描画→試験）は [map-building-playbook.md](map-building-playbook.md)。
 
 ## 残件
 
