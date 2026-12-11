@@ -136,7 +136,7 @@ export function oceaniaFrame(state:OceaniaState):number[]{
  if(!selected.length&&state.field==='agriculture'){
   // Farming lives on Australia, New Zealand and Melanesia; frame those
   // instead of the whole Pacific so the farming belts fill the map.
-  const [fx,fy]=projectOceania([111,-1]),[fx2,fy2]=projectOceania([181,-47.5]);
+  const [fx,fy]=projectOceania([111,-1]),[fx2,fy2]=projectOceania([181,-50]);
   let w=fx2-fx,h=fy2-fy;w=Math.max(w,h*oceaniaWidth/oceaniaHeight);h=w*oceaniaHeight/oceaniaWidth;return [(fx+fx2-w)/2,(fy+fy2-h)/2,w,h];
  }
  if(!selected.length)return [0,35,1100,710];
@@ -178,8 +178,7 @@ function renderOceaniaFarmingLegend(layer:OceaniaLayer):string{
  return groups.join('')+`<p class="oceania-farming-status-key">${farmingTitles[focused]}の白い面＝有効0、灰色斜線＝未収録。ほかの作物の輪郭は正値の範囲で、外側を生産ゼロとは判断しません。家畜の有効0は点を描きません。薄い逆向き斜線は家畜の未収録です。点は個体数ではなく、元の密度階級を示します。作物名と引出線は正の収穫面積を持つ分布帯の読取り位置、家畜名は密度が正の代表位置です。農場境界や全国順位は示しません。</p>`;
 }
 /** Base-map context drawn over the farming rasters, as on the North America
- * farming map: river centre lines and state/island names. Names give way to
- * the farming labels, which are placed first. */
+ * farming map: river centre lines and state, island and river names. */
 export const oceaniaFarmingBaseLabels=[
  {id:'wa',lines:['西オーストラリア州'],coordinates:[121.5,-25.5]},
  {id:'nt',lines:['北部準州'],coordinates:[133.5,-20]},
@@ -188,34 +187,36 @@ export const oceaniaFarmingBaseLabels=[
  {id:'nsw',lines:['ニューサウス','ウェールズ州'],coordinates:[146,-31.8]},
  {id:'vic',lines:['ビクトリア州'],coordinates:[143.8,-36.9]},
  {id:'tas',lines:['タスマニア州'],coordinates:[146.6,-42.1]},
- {id:'nz-north',lines:['NZ北島'],coordinates:[175.6,-38.9]},
- {id:'nz-south',lines:['NZ南島'],coordinates:[170.4,-44]},
- {id:'png',lines:['パプア','ニューギニア'],coordinates:[143.5,-6.2]},
- {id:'slb',lines:['ソロモン諸島'],coordinates:[160.2,-8.2]},
- {id:'vut',lines:['バヌアツ'],coordinates:[167.4,-15.6]},
- {id:'fji',lines:['フィジー'],coordinates:[178.2,-17.4]},
+ {id:'murray',lines:['マレー川'],coordinates:[139.2,-33.6],river:true},
+ {id:'darling',lines:['ダーリング川'],coordinates:[142.2,-31.6],river:true},
+ {id:'waikato',lines:['ワイカト川'],coordinates:[175.6,-38.1],river:true},
 ] as const;
-function renderOceaniaFarmingBase(frame:number[],scale:number,clip:string,taken:number[][],anchors:number[][]):string{
- const rivers=renderRegionalRivers('oceania',projectOceania,clip,scale)
-  .replace(/ role="button" tabindex="0" aria-label="[^"]*" aria-pressed="false"/g,'')
-  .replace(/data-river-label=/g,'data-farming-river-label=').replace(/data-river-name=/g,'data-farming-river=');
- const size=12*scale,names=oceaniaFarmingBaseLabels.flatMap(label=>{
+type OceaniaBasePlacement={id:string;lines:readonly string[];river:boolean;x:number;y:number;w:number;h:number};
+function layoutOceaniaFarmingBase(frame:number[],scale:number,anchors:number[][]):OceaniaBasePlacement[]{
+ const size=12*scale,placed:OceaniaBasePlacement[]=[];
+ for(const label of oceaniaFarmingBaseLabels){
   const [ax0,ay0]=projectOceania([...label.coordinates]);
   const w=Math.max(...label.lines.map(line=>line.length))*size,h=label.lines.length*size*1.15;
-  // Try the stated position, then short shifts, so a name stays on its own
-  // state or island while giving way to farming labels and their anchors.
-  const spot=[[0,0],[0,-1.3*h],[0,1.3*h],[-.45*w,0],[.45*w,0]].map(([dx,dy])=>[ax0+dx,ay0+dy]).find(([x,y])=>{
+  // Try the stated position, then a short shift, so a name stays on its own
+  // state, island or river and never covers a farming anchor.
+  const spot=[[0,0],[0,-1.3*h],[0,1.3*h]].map(([dx,dy])=>[ax0+dx,ay0+dy]).find(([x,y])=>{
    const left=x-w/2,top=y-h/2;
    if(left<frame[0]||top<frame[1]||left+w>frame[0]+frame[2]||top+h>frame[1]+frame[3])return false;
-   if(taken.some(([bx,by,bw,bh])=>left<bx+bw+3*scale&&left+w+3*scale>bx&&top<by+bh+3*scale&&top+h+3*scale>by))return false;
+   if(placed.some(p=>left<p.x-p.w/2+p.w+3*scale&&left+w+3*scale>p.x-p.w/2&&top<p.y-p.h/2+p.h+3*scale&&top+h+3*scale>p.y-p.h/2))return false;
    return !anchors.some(([px,py])=>px>left-4*scale&&px<left+w+4*scale&&py>top-4*scale&&py<top+h+4*scale);
   });
-  if(!spot)return [];
-  const [x,y]=spot;taken=[...taken,[x-w/2,y-h/2,w,h]];
-  const tspans=label.lines.map((line,i)=>`<tspan x="${x.toFixed(2)}" dy="${i?(size*1.15).toFixed(2):(-(label.lines.length-1)*size*1.15/2).toFixed(2)}">${escape(line)}</tspan>`).join('');
-  return [`<text data-farming-base-label="${label.id}" x="${x.toFixed(2)}" y="${y.toFixed(2)}" text-anchor="middle" dominant-baseline="central" font-size="${size.toFixed(2)}" fill="#4d5c5b" stroke="#fffefa" stroke-width="${(2.6*scale).toFixed(2)}" stroke-opacity=".9" paint-order="stroke" letter-spacing=".04em">${tspans}</text>`];
+  if(spot)placed.push({id:label.id,lines:label.lines,river:'river' in label,x:spot[0],y:spot[1],w,h});
+ }
+ return placed;
+}
+function renderOceaniaFarmingBase(placed:OceaniaBasePlacement[],scale:number,clip:string):string{
+ const rivers=renderRegionalRivers('oceania',projectOceania,clip,scale)
+  .replace(/<text data-river-label=[\s\S]*?<\/text>/g,'').replace(/data-river-name=/g,'data-farming-river=');
+ const size=12*scale,names=placed.map(({id,lines,river,x,y})=>{
+  const tspans=lines.map((line,i)=>`<tspan x="${x.toFixed(2)}" dy="${i?(size*1.15).toFixed(2):(-(lines.length-1)*size*1.15/2).toFixed(2)}">${escape(line)}</tspan>`).join('');
+  return `<text data-farming-base-label="${id}" x="${x.toFixed(2)}" y="${y.toFixed(2)}" text-anchor="middle" dominant-baseline="central" font-size="${size.toFixed(2)}" fill="${river?'#164d6f':'#4d5c5b'}" stroke="#fffefa" stroke-width="${(2.6*scale).toFixed(2)}" stroke-opacity=".9" paint-order="stroke" letter-spacing=".04em">${tspans}</text>`;
  });
- return `<g data-farming-base style="pointer-events:none"><g data-farming-rivers opacity=".85">${rivers}</g>${names.join('')}</g>`;
+ return `<g data-farming-base="true" style="pointer-events:none"><g data-farming-rivers="true" opacity=".85">${rivers}</g>${names.join('')}</g>`;
 }
 function renderOceaniaFarmingMarks(layer:OceaniaLayer,state:OceaniaState,sceneId:string,clip:string,scale:number):{marks:string;defs:string}{
  const frame=oceaniaFrame(state),focused=layer.id==='farming-all'?'wheat':layer.id,cropFocus=['wheat','coconut','cacao'].includes(layer.id);
@@ -234,7 +235,10 @@ function renderOceaniaFarmingMarks(layer:OceaniaLayer,state:OceaniaState,sceneId
  }
  const visiblePlaces=oceaniaFarmingPlaces.filter(place=>{if(state.single&&place.product!==focused)return false;const [px,py]=projectOceania([...place.coordinates]);return px>=frame[0]&&px<=frame[0]+frame[2]&&py>=frame[1]&&py<=frame[1]+frame[3];});
  const anchors=visiblePlaces.map(place=>projectOceania([...place.coordinates]));
- const boxes:number[][]=[],labelBoxes=new Map<string,number[]>();
+ // State, island and river names are laid out first; farming names, which have
+ // leader lines, then find room around them.
+ const base=layoutOceaniaFarmingBase(frame,scale,anchors);
+ const boxes:number[][]=base.map(p=>[p.x-p.w/2,p.y-p.h/2,p.w,p.h]),labelBoxes=new Map<string,number[]>();
  // Give the measured concentration labels first choice, then keep every other
  // reading name. Layout is independent of product focus, so only opacity changes.
  const ordered=[...visiblePlaces.filter(place=>'selection' in place),...visiblePlaces.filter(place=>!('selection' in place))];
@@ -252,7 +256,7 @@ function renderOceaniaFarmingMarks(layer:OceaniaLayer,state:OceaniaState,sceneId
   const best=candidates[0];
   if(best){const box=best.slice(1);boxes.push(box);labelBoxes.set(place.id,box);}
  }
- marks+=renderOceaniaFarmingBase(frame,scale,clip,[...labelBoxes.values()],anchors);
+ marks+=renderOceaniaFarmingBase(base,scale,clip);
  for(const place of oceaniaFarmingPlaces){
   if(state.single&&place.product!==focused)continue;
   const [px,py]=projectOceania([...place.coordinates]);if(px<frame[0]||px>frame[0]+frame[2]||py<frame[1]||py>frame[1]+frame[3])continue;
