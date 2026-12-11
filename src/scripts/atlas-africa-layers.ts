@@ -28,6 +28,41 @@ export function africaAgriContextPlace(overview:boolean,focused:string,activeKey
  const [x,y]=projectAfrica(place.point);
  return x>=viewport[0]&&x<=viewport[0]+viewport[2]&&y>=viewport[1]&&y<=viewport[1]+viewport[3]?place:null;
 }
+/** Farming base layer: the river lines and landform names that the farming
+ * distributions are read against. Names reuse the sourced natural-label anchors. */
+export const africaFarmingBase={
+ rivers:['nile','niger','volta','congo','zambezi','limpopo','orange'],
+ areas:['atlas','sahara','sahel','ethiopian-highlands','congo-basin','rift','kalahari'],
+ // Natural Earth 1:50m names (rivers.geojson sourceName) drawn for each river,
+ // including the main tributaries that carry it into the farming areas.
+ riverSources:{nile:['Nile','White Nile','Blue Nile','Abay'],niger:['Niger','Benue','Bénoué'],volta:['Volta','Black Volta','White Volta'],congo:['Congo','Lualaba'],zambezi:['Zambezi'],limpopo:['Limpopo'],orange:['Orange']} as Record<string,readonly string[]>,
+} as const;
+export function africaFarmingRiverId(sourceName:unknown):string|undefined{return Object.entries(africaFarmingBase.riverSources).find(([,names])=>names.includes(String(sourceName)))?.[0];}
+export type AfricaFarmingBaseLabel={id:string;kind:'area'|'river';label:string;anchor:number[];x:number;y:number;w:number;h:number};
+type Box={x:number;y:number;w:number;h:number};
+/** Lays out the base names after the commodity names, so a base name moves or
+ * drops where it would cover a crop or livestock name. Boxes use the commodity
+ * convention: x is the left edge, y the text baseline, h the height above it. */
+export function layoutAfricaFarmingBase(viewport:number[],labelScale:number,occupied:Box[]):AfricaFarmingBaseLabel[]{
+ const items=[
+  ...africaFarmingBase.areas.map(id=>({id,kind:'area' as const,source:africaTerrainLabels.find(item=>item.id===id)})),
+  ...africaFarmingBase.rivers.map(id=>({id,kind:'river' as const,source:africaRiverLabels.find(item=>item.id===id)})),
+ ];
+ const placed:AfricaFarmingBaseLabel[]=[],gap=3*labelScale;
+ const hits=(box:Box,other:Box)=>box.x<other.x+other.w+gap&&box.x+box.w+gap>other.x&&box.y-box.h<other.y+gap&&box.y+gap>other.y-other.h;
+ for(const {id,kind,source}of items){
+  if(!source)continue;const coordinates=source.coordinates as readonly number[];
+  const [ax,ay]=projectAfrica([coordinates[0],coordinates[1]]),font=(kind==='area'?13:12)*labelScale,w=source.label.length*font,h=font*1.15;
+  if(ax<viewport[0]||ax>viewport[0]+viewport[2]||ay<viewport[1]||ay>viewport[1]+viewport[3])continue;
+  for(const [dx,dy] of [[0,0],[0,-1.5*h],[0,1.5*h],[-w*.6,0],[w*.6,0],[0,-3*h],[0,3*h]]){
+   const box={x:ax-w/2+dx,y:ay+h/2+dy,w,h};
+   if(box.x<viewport[0]||box.x+w>viewport[0]+viewport[2]||box.y-h<viewport[1]||box.y>viewport[1]+viewport[3])continue;
+   if(occupied.some(other=>hits(box,other))||placed.some(other=>hits(box,other)))continue;
+   placed.push({id,kind,label:source.label,anchor:[coordinates[0],coordinates[1]],...box});break;
+  }
+ }
+ return placed;
+}
 const text=(v:any,fallback=''):string=>typeof v==='string'?v:v===null||v===undefined?fallback:String(v);
 const note=(v:any,fallback=''):string=>typeof v==='string'?v:Array.isArray(v)?v.map(item=>note(item)).filter(Boolean).join(' '):v&&typeof v==='object'?text(v.note??v.description??v.label,fallback):fallback;
 const label=(r:Row)=>text(r.label??r.nameJa??r.name??r.code??r.id);
@@ -401,6 +436,8 @@ export function createAfricaLayerRenderer(root:HTMLElement,onReady:()=>void,fetc
   if(!agriMode){baseGroup.replaceChildren();lastPaint='';lastAgriPaint='';}agriMode=true;
   const focused=africaAgriFocusedLayer(state),active:string[]=africaAgriVisibleLayers(state);visibleKeys=active;currentKey=focused;
   const summaryResult=request(withBase('/assets/atlas/africa-agriculture-overview-v1/manifest.json')),summary=summaryResult.value as Row|undefined;
+  // Rivers are a base layer: the map paints without them and repaints when they arrive.
+  const riverData=request(withBase('/assets/atlas/africa-water-v1/rivers.geojson'));
   const keys=['crop-maize-harvested','crop-rice-harvested','crop-wheat-harvested','crop-cassava-harvested','crop-coffee-harvested','crop-tea-harvested','livestock-cattle','livestock-goats','livestock-sheep'];
   const views=keys.map(key=>commodityView(state,key,summary?.layers[key]));
   const selected=views.find(view=>view.key===focused)??views[0];
@@ -409,13 +446,13 @@ export function createAfricaLayerRenderer(root:HTMLElement,onReady:()=>void,fetc
   const thresholdDetails=summary?keys.map(key=>{const layer=summary.layers[key];if(!layer)return `${africaCommodityLabels[key.split('-')[1]]}：資料記述による概略帯（数量の閾値なし）`;return `${layer.label}：${Number(layer.threshold).toLocaleString('ja-JP',{maximumFractionDigits:3})} ${layer.unit}以上`;}).join('。'):'';
   const backgroundSource=summary?.background?`背景出典：${summary.background.sourceLabel}。${summary.background.sourceUrl} ${summary.background.note}`:'';
   const result:AfricaLayerView={...selected,ready:!!summary&&visibleLayers.every(view=>view.ready),error:summaryResult.error??(selected.error||visibleLayers.find(view=>view.error)?.error||''),selectedVisible:active.includes(focused),loading:!!summaryResult.promise||visibleLayers.some(view=>view.loading),visibleLayers,legend,method:[summary?.method,thresholdDetails,summary?.display,...(summary?.limitations??[]),backgroundSource,selected.method].filter(Boolean).join(' '),scope:'色の面は作物、薄い色面と種別記号は家畜の連続する生産地帯です。数量の大小や品目間の優劣は示しません。表示外も生産なしとは限りません。コーヒー・茶は資料別年の概略帯です。'};
-  if(state.overview){result.title='作物と家畜の特徴的な分布';result.period='既存7品目：2020年基準 ／ コーヒー・茶：資料別年';result.unit='品目内の相対的な集中';result.sourceUrl='';result.sourceLabel='';result.takeaway='作物の帯と家畜の記号から、生産の地域差を読む';result.description='作物は収穫面積、家畜は飼養密度のモデルから、それぞれの品目が比較的集中する範囲を示します。';}
+  if(state.overview){result.title='作物と家畜の特徴的な分布';result.period='既存7品目：2020年基準 ／ コーヒー・茶：資料別年';result.unit='品目内の相対的な集中';result.sourceUrl='';result.sourceLabel='';result.takeaway='小麦は北の地中海沿岸とナイル川沿い、キャッサバは赤道の南北、牛はサヘルとサバナに集まる';result.description='作物は収穫面積、家畜は飼養密度のモデルから、それぞれの品目が比較的集中する範囲を示します。';}
   if(!summary){baseGroup.replaceChildren();lastAgriPaint='';return result;}
   // Summary geometry does not change when an original query grid arrives late.
   // Paint and selection are derived only from the current state supplied here.
   const map=baseGroup.ownerSVGElement,box=map?.getBoundingClientRect(),viewport=(map?.getAttribute('viewBox')??`0 0 ${africaWidth} ${africaHeight}`).split(/[ ,]+/).map(Number);
   const labelScale=Math.max(viewport[2]/(box?.width||700),viewport[3]/(box?.height||580));
-  const paint=[focused,state.overview,active.join(','),state.place,state.compare,state.region,state.zoom,labelScale.toFixed(3),viewport.join(',')].join('|');
+  const paint=[focused,state.overview,active.join(','),state.place,state.compare,state.region,state.zoom,labelScale.toFixed(3),viewport.join(','),riverData.value?'rivers':''].join('|');
   if(paint===lastAgriPaint)return result;lastAgriPaint=paint;
   const focusedElement=baseGroup.contains(document.activeElement)?document.activeElement?.getAttribute('data-africa-agri-focus'):null;
   baseGroup.replaceChildren();agriGroups.clear();
@@ -464,6 +501,10 @@ export function createAfricaLayerRenderer(root:HTMLElement,onReady:()=>void,fetc
   // editorial localities. Short leaders permit legible names
   // without implying that the displaced label is itself a production location.
   const occupied:{x:number;y:number;w:number;h:number}[]=[];
+  // Commodity names sit in their own layers above the rivers and base names;
+  // each mirrors its distribution layer's visibility and emphasis.
+  const labelLayers=new Map<string,SVGGElement>();
+  const labelLayer=(key:string)=>{let layer=labelLayers.get(key);if(!layer){const node=agriGroups.get(key)!;layer=svg('g',{'data-africa-agri-labels':key}) as SVGGElement;layer.style.display=node.style.display;layer.style.opacity=node.style.opacity;labelLayers.set(key,layer);}return layer;};
   function paintLabels(jobs:typeof labelJobs){for(const job of jobs){
    const {key,anchor,index,livestock}=job,layer=summary.layers[key]??{label:africaCommodityLabels[key.split('-')[1]]},node=agriGroups.get(key)!,selectedNow=!state.overview&&key===focused;
    const [ax,ay]=projectAfrica([anchor.lon,anchor.lat]),font=15*labelScale,iconWidth=0,width=layer.label.length*font+5*labelScale,height=19*labelScale,gap=5*labelScale;
@@ -475,14 +516,24 @@ export function createAfricaLayerRenderer(root:HTMLElement,onReady:()=>void,fetc
    if(!position)continue;if(active.includes(key)&&visibleAnchor)occupied.push(position);
    const labelGroup=svg('g',{'data-africa-agri-label':key,'data-africa-agri-label-anchor':`${anchor.lon},${anchor.lat}`});agriPick(labelGroup,key,`${key}-label-${index}`,selectedNow,layer.label);
    if(!visibleAnchor)labelGroup.setAttribute('display','none');
-   const title=svg('text',{x:position.x+iconWidth,y:position.y,'font-size':font,'font-weight':750,fill:africaCommodityColor(key),stroke:'#fffdf8','stroke-width':4*labelScale,'paint-order':'stroke','stroke-linejoin':'round','data-africa-agri-label-text':key});title.textContent=layer.label;labelGroup.append(title);node.append(labelGroup);
+   const title=svg('text',{x:position.x+iconWidth,y:position.y,'font-size':font,'font-weight':750,fill:africaCommodityColor(key),stroke:'#fffdf8','stroke-width':4*labelScale,'paint-order':'stroke','stroke-linejoin':'round','data-africa-agri-label-text':key});title.textContent=layer.label;labelGroup.append(title);labelLayer(key).append(labelGroup);
   }
   }
   const beverageJobs:typeof labelJobs=[];
   for(const product of ['tea','coffee'] as const)for(const [index,point]of africaBeverageLabels[product].entries()){const [x,y]=projectAfrica(point);if(x>=viewport[0]&&x<=viewport[0]+viewport[2]&&y>=viewport[1]&&y<=viewport[1]+viewport[3])beverageJobs.push({key:`crop-${product}-harvested`,anchor:{lon:point[0],lat:point[1]},index,livestock:false});}
   const jobs=[...labelJobs,...beverageJobs],firstKeys=new Set<string>(),primary=jobs.filter(job=>{if(firstKeys.has(job.key))return false;firstKeys.add(job.key);return true;});
   paintLabels(primary);paintLabels(jobs.filter(job=>!primary.includes(job)));
-  baseGroup.append(...agriGroups.values());
+  const farmingBase=svg('g',{'data-africa-farming-base':'true','pointer-events':'none','aria-hidden':'true'});
+  const riverLines=svg('g',{'data-africa-farming-rivers':'true',opacity:.85});
+  if(riverData.value)for(const feature of riverData.value.features as Feature[]){const river=africaFarmingRiverId(feature.properties.sourceName);if(!river)continue;riverLines.append(svg('path',{d:africaLayerPath(feature.geometry),fill:'none',stroke:'#2f6f94','stroke-width':1.3,'stroke-linecap':'round','stroke-linejoin':'round','vector-effect':'non-scaling-stroke','data-africa-farming-river':river}));}
+  farmingBase.append(riverLines);
+  for(const item of layoutAfricaFarmingBase(viewport,labelScale,occupied)){
+   if(item.kind==='river'&&!riverData.value)continue;
+   occupied.push(item);
+   const name=svg('text',{x:item.x+item.w/2,y:item.y-item.h*.18,'text-anchor':'middle','font-size':(item.kind==='area'?13:12)*labelScale,'font-weight':item.kind==='area'?600:650,'letter-spacing':item.kind==='area'?'.06em':'0',fill:item.kind==='area'?'#4d5c5b':'#1d5a7a',stroke:'#fffdf8','stroke-width':3*labelScale,'paint-order':'stroke','stroke-linejoin':'round','data-africa-farming-base-label':item.id,'data-africa-farming-base-kind':item.kind});
+   if(item.kind==='river')name.setAttribute('font-style','italic');name.textContent=item.label;farmingBase.append(name);
+  }
+  baseGroup.append(...agriGroups.values(),farmingBase,...labelLayers.values());
   const contextPlace=africaAgriContextPlace(state.overview,focused,active,viewport);
   if(contextPlace){
    const [ax,ay]=projectAfrica(contextPlace.point),font=14*labelScale,width=contextPlace.name.length*font+5*labelScale,height=19*labelScale,gap=5*labelScale;

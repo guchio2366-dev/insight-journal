@@ -169,6 +169,7 @@ export function initializeAfricaAtlas() {
  }
  function renderRegionalStatistics(){
   syncAgroStatistics(root!,{country:state.place??'',topic:state.topic==='forestry'?'forest':state.topic==='livestock'?state.livestock:state.crop,active:state.field==='agriculture'&&!state.overview});
+  query<HTMLElement>('[data-africa-farming-relations]').hidden=!isAgriMap();
   const host=query<HTMLElement>('[data-africa-regional-statistics]');host.hidden=!isAgriMap();host.replaceChildren();if(host.hidden)return;
   host.append(make('h2',`${regionNames[state.region]}の生産・食料供給`),make('p','主要品目の世界シェア · 2024年 · 生産量t。同じ品目・年・単位の地域集計と世界値を比べます。分布地図は2020年基準です。'));
   const table=make('table'),head=make('thead'),header=make('tr');for(const label of ['品目','地域生産量（t）','世界生産量比']){const cell=make('th',label);cell.setAttribute('scope','col');header.append(cell);}head.append(header);table.append(head);const body=make('tbody');
