@@ -133,6 +133,12 @@ export function oceaniaFrame(state:OceaniaState):number[]{
  let selected=state.scope==='country'?oceaniaCountries.filter(c=>c.code===state.place):state.scope==='theme'?oceaniaCountries.filter(c=>getOceaniaTheme(state).countryCodes.includes(c.code)):[];
  // Keep every mapped country, including Pitcairn and the northern Mariana Islands,
  // while removing unused ocean margins from the all-region learning map.
+ if(!selected.length&&state.field==='agriculture'){
+  // Farming lives on Australia, New Zealand and Melanesia; frame those
+  // instead of the whole Pacific so the farming belts fill the map.
+  const [fx,fy]=projectOceania([111,-1]),[fx2,fy2]=projectOceania([181,-50]);
+  let w=fx2-fx,h=fy2-fy;w=Math.max(w,h*oceaniaWidth/oceaniaHeight);h=w*oceaniaHeight/oceaniaWidth;return [(fx+fx2-w)/2,(fy+fy2-h)/2,w,h];
+ }
  if(!selected.length)return [0,35,1100,710];
  const x=Math.min(...selected.map(c=>c.extent[0])),y=Math.min(...selected.map(c=>c.extent[1])),x2=Math.max(...selected.map(c=>c.extent[2])),y2=Math.max(...selected.map(c=>c.extent[3]));
  let w=Math.max(x2-x,18),h=Math.max(y2-y,18);w=Math.max(w,h*oceaniaWidth/oceaniaHeight);h=w*oceaniaHeight/oceaniaWidth;return [(x+x2-w*1.12)/2,(y+y2-h*1.12)/2,w*1.12,h*1.12];
@@ -149,10 +155,10 @@ export const oceaniaFarmingPlaces=[
 const farmingTitles:Record<string,string>={wheat:'小麦',coconut:'ココナツ',cacao:'カカオ',sheep:'羊',cattle:'牛'};
 const farmingColors:Record<string,string>={wheat:'#4f7e3d',coconut:'#80528e',cacao:'#93542f',sheep:'#a3702e',cattle:'#376d91'};
 export function getOceaniaFarmingGeography(layerId:string,place='all'):string{
- const wheat='豪州南西部・南東部とNZ南島の小麦の正値分布を、地図の名前と引出線で確かめます。小麦の帯は、雨と水利用、土壌を手がかりに読みます。半乾燥域も含み、気候だけで産地は決まりません。栽培技術と経営に、収穫後の貯蔵・集荷・市場への輸送をつなげて考えます。';
- const livestock='豪州の内陸と周縁部、NZの羊・牛を見比べ、牧草と水、干ばつへの備え、飼料・飼養管理の違いを読みます。加工・流通・販売価格も経営に関わります。羊毛と食肉、牛の乳と肉の用途は、この密度図だけでは分けられません。';
- const tropical='PNG・ソロモン諸島などメラネシアのココナツとカカオを、暖かさや雨、島内の集荷と加工、市場への接続から読みます。カカオは収穫後の発酵・乾燥が品質に関わります。道路・港への実際の輸送経路は描いていません。';
- const newZealand='NZの羊・牛は、豪州の小麦帯とは異なる牧畜のまとまりとして読めます。保存した2020年の家畜密度からは、乳牛と肉牛、羊毛と食肉の内訳も、乳製品・食肉の加工地や輸出先も分かりません。生産から加工・流通へのつながりを考える際は、その違いを別の資料で確かめる必要があります。';
+ const wheat='小麦は、西オーストラリア州南西部から南オーストラリア州、ビクトリア州、ニューサウスウェールズ州の内陸側へ弧を描いて並びます。西部の産地は地中海性気候で、収量は冬と春の雨で決まります（GRDC）。弧の外側は、雨の多い沿岸部と、雨の少ない内陸の牧畜地域です。収穫した穀物は貯蔵・集荷を経て港へ運ばれ、豪州の小麦は生産量の75％が輸出されます（ABARES、2022–23～2024–25年平均）。';
+ const livestock='牛は、クイーンズランド州・北部準州・西オーストラリア州北部の天然草地で広く放牧されます。牧草の栄養は乾季に低く、雨季に高くなります（CSIRO誌の総説）。家畜をどれだけ飼えるかは、牧草と水場の確保、干ばつへの備えにも左右されます。羊は南部の小麦地帯とその周辺、NZに多く見られます。密度は頭／km²のモデル推定で、羊毛と食肉、乳と肉の用途はこの図では分けられません。';
+ const tropical='ココナツとカカオは、パプアニューギニア、ソロモン諸島、バヌアツなど赤道に近い島々に分布します。カカオは南北20度ほどの熱帯で、年降水量1,000～3,000mm、標高400m未満でよく育ちます（ICCO）。収穫後の発酵・乾燥が品質を左右します。道路・港への実際の輸送経路は描いていません。';
+ const newZealand='NZでは、多くの家畜を一年中屋外の牧草地で放牧する仕組みが発達しました（Te Ara）。ライグラスとクローバーの牧草は、肥沃で干ばつの少ない温和な気候でよく育ちます。2020年の家畜密度からは、乳牛と肉牛、羊毛と食肉の内訳も、加工地や輸出先も分かりません。';
  if(place==='NZL'&&['farming-all','sheep','cattle'].includes(layerId))return newZealand;
  if(layerId==='farming-all'&&['PNG','SLB','VUT','FJI'].includes(place))return tropical;
  if(layerId==='farming-all'&&['AUS','NZL'].includes(place))return wheat+'\n\n'+livestock;
@@ -171,6 +177,47 @@ function renderOceaniaFarmingLegend(layer:OceaniaLayer):string{
  });
  return groups.join('')+`<p class="oceania-farming-status-key">${farmingTitles[focused]}の白い面＝有効0、灰色斜線＝未収録。ほかの作物の輪郭は正値の範囲で、外側を生産ゼロとは判断しません。家畜の有効0は点を描きません。薄い逆向き斜線は家畜の未収録です。点は個体数ではなく、元の密度階級を示します。作物名と引出線は正の収穫面積を持つ分布帯の読取り位置、家畜名は密度が正の代表位置です。農場境界や全国順位は示しません。</p>`;
 }
+/** Base-map context drawn over the farming rasters, as on the North America
+ * farming map: river centre lines and state, island and river names. */
+export const oceaniaFarmingBaseLabels=[
+ {id:'wa',lines:['西オーストラリア州'],coordinates:[121.5,-25.5]},
+ {id:'nt',lines:['北部準州'],coordinates:[133.5,-20]},
+ {id:'sa',lines:['南オーストラリア州'],coordinates:[135,-28.5]},
+ {id:'qld',lines:['クイーンズランド州'],coordinates:[144.5,-22.5]},
+ {id:'nsw',lines:['ニューサウス','ウェールズ州'],coordinates:[146,-31.8]},
+ {id:'vic',lines:['ビクトリア州'],coordinates:[143.8,-36.9]},
+ {id:'tas',lines:['タスマニア州'],coordinates:[146.6,-42.1]},
+ {id:'murray',lines:['マレー川'],coordinates:[139.2,-33.6],river:true},
+ {id:'darling',lines:['ダーリング川'],coordinates:[142.2,-31.6],river:true},
+ {id:'waikato',lines:['ワイカト川'],coordinates:[175.6,-38.1],river:true},
+] as const;
+type OceaniaBasePlacement={id:string;lines:readonly string[];river:boolean;x:number;y:number;w:number;h:number};
+function layoutOceaniaFarmingBase(frame:number[],scale:number,anchors:number[][]):OceaniaBasePlacement[]{
+ const size=12*scale,placed:OceaniaBasePlacement[]=[];
+ for(const label of oceaniaFarmingBaseLabels){
+  const [ax0,ay0]=projectOceania([...label.coordinates]);
+  const w=Math.max(...label.lines.map(line=>line.length))*size,h=label.lines.length*size*1.15;
+  // Try the stated position, then a short shift, so a name stays on its own
+  // state, island or river and never covers a farming anchor.
+  const spot=[[0,0],[0,-1.3*h],[0,1.3*h]].map(([dx,dy])=>[ax0+dx,ay0+dy]).find(([x,y])=>{
+   const left=x-w/2,top=y-h/2;
+   if(left<frame[0]||top<frame[1]||left+w>frame[0]+frame[2]||top+h>frame[1]+frame[3])return false;
+   if(placed.some(p=>left<p.x-p.w/2+p.w+3*scale&&left+w+3*scale>p.x-p.w/2&&top<p.y-p.h/2+p.h+3*scale&&top+h+3*scale>p.y-p.h/2))return false;
+   return !anchors.some(([px,py])=>px>left-4*scale&&px<left+w+4*scale&&py>top-4*scale&&py<top+h+4*scale);
+  });
+  if(spot)placed.push({id:label.id,lines:label.lines,river:'river' in label,x:spot[0],y:spot[1],w,h});
+ }
+ return placed;
+}
+function renderOceaniaFarmingBase(placed:OceaniaBasePlacement[],scale:number,clip:string):string{
+ const rivers=renderRegionalRivers('oceania',projectOceania,clip,scale)
+  .replace(/<text data-river-label=[\s\S]*?<\/text>/g,'').replace(/data-river-name=/g,'data-farming-river=');
+ const size=12*scale,names=placed.map(({id,lines,river,x,y})=>{
+  const tspans=lines.map((line,i)=>`<tspan x="${x.toFixed(2)}" dy="${i?(size*1.15).toFixed(2):(-(lines.length-1)*size*1.15/2).toFixed(2)}">${escape(line)}</tspan>`).join('');
+  return `<text data-farming-base-label="${id}" x="${x.toFixed(2)}" y="${y.toFixed(2)}" text-anchor="middle" dominant-baseline="central" font-size="${size.toFixed(2)}" fill="${river?'#164d6f':'#4d5c5b'}" stroke="#fffefa" stroke-width="${(2.6*scale).toFixed(2)}" stroke-opacity=".9" paint-order="stroke" letter-spacing=".04em">${tspans}</text>`;
+ });
+ return `<g data-farming-base="true" style="pointer-events:none"><g data-farming-rivers="true" opacity=".85">${rivers}</g>${names.join('')}</g>`;
+}
 function renderOceaniaFarmingMarks(layer:OceaniaLayer,state:OceaniaState,sceneId:string,clip:string,scale:number):{marks:string;defs:string}{
  const frame=oceaniaFrame(state),focused=layer.id==='farming-all'?'wheat':layer.id,cropFocus=['wheat','coconut','cacao'].includes(layer.id);
  const [x,y]=projectOceania([110,25]),[x2,y2]=projectOceania([250,-58]);
@@ -188,7 +235,10 @@ function renderOceaniaFarmingMarks(layer:OceaniaLayer,state:OceaniaState,sceneId
  }
  const visiblePlaces=oceaniaFarmingPlaces.filter(place=>{if(state.single&&place.product!==focused)return false;const [px,py]=projectOceania([...place.coordinates]);return px>=frame[0]&&px<=frame[0]+frame[2]&&py>=frame[1]&&py<=frame[1]+frame[3];});
  const anchors=visiblePlaces.map(place=>projectOceania([...place.coordinates]));
- const boxes:number[][]=[],labelBoxes=new Map<string,number[]>();
+ // State, island and river names are laid out first; farming names, which have
+ // leader lines, then find room around them.
+ const base=layoutOceaniaFarmingBase(frame,scale,anchors);
+ const boxes:number[][]=base.map(p=>[p.x-p.w/2,p.y-p.h/2,p.w,p.h]),labelBoxes=new Map<string,number[]>();
  // Give the measured concentration labels first choice, then keep every other
  // reading name. Layout is independent of product focus, so only opacity changes.
  const ordered=[...visiblePlaces.filter(place=>'selection' in place),...visiblePlaces.filter(place=>!('selection' in place))];
@@ -206,6 +256,7 @@ function renderOceaniaFarmingMarks(layer:OceaniaLayer,state:OceaniaState,sceneId
   const best=candidates[0];
   if(best){const box=best.slice(1);boxes.push(box);labelBoxes.set(place.id,box);}
  }
+ marks+=renderOceaniaFarmingBase(base,scale,clip);
  for(const place of oceaniaFarmingPlaces){
   if(state.single&&place.product!==focused)continue;
   const [px,py]=projectOceania([...place.coordinates]);if(px<frame[0]||px>frame[0]+frame[2]||py<frame[1]||py>frame[1]+frame[3])continue;
@@ -258,7 +309,7 @@ export function oceaniaCoverage(layer:OceaniaLayer,state:OceaniaState):string{
 
 export const oceaniaOverviewReadings={
   nature:{title:'オセアニアの自然環境を読む',takeaway:'高圧帯と海からの距離による内陸の乾燥、北部の季節風、沿岸・島の海洋の影響を比べます。都市名を選ぶと、雨温図と農業・森林につながる理由を読めます。',explanation:'名称付きの観測所を選ぶと、地図の表示範囲を保ったまま雨温図と気候の理由を読めます。北部の雨季、内陸の乾燥、沿岸・島の海洋の影響を比べます。 気候区分の分布を共通の土台にします。地図直下の地域・項目を選ぶと、その場所の自然条件と農業・交通・制度をつなぐ説明に切り替わります。降水量と標高は地図の分布で選べます。主要河川の位置は地図で選べます。流向・河口、流域・地下水の資料は未整備です。'},
-  agriculture:{title:'オセアニアの農林業を読む',takeaway:'小麦、羊・牛、メラネシアの熱帯作物を、自然条件と技術・加工・市場へのつながりから比べます。',explanation:'保存済みの2020年3作物・2畜産を同時表示します。作物はha／元5分セルのモデル収穫面積、家畜は頭／km²のモデル密度です。品目選択ではその数量色を表示し、ほかの作物の正値輪郭と家畜の点を残します。作物選択では家畜を薄くします。輪郭や点は農場境界・個体ではありません。代表名称は保存格子の正値かつ陸域内の例示位置です。白い数量面は有効0、灰色斜線は未収録です。元の数量・年・単位・解像度とCC BY 4.0の帰属を保持し、補間・国計・量の足し合わせは行いません。保存5品目は全国の上位10品目・順位を意味しません。林業は別ページで事例と一部地域の森林参考図を示します。全域の森林分布、国別生産・貿易・世界シェアと推移は未整備です。'},
+  agriculture:{title:'オセアニアの農林業を読む',takeaway:'小麦は南部の冬雨の弧、牛は北部と内陸の草地、羊は南部とNZ、ココナツ・カカオは赤道近くの島々。雨の量と季節が分布の骨組みをつくります。',explanation:'保存済みの2020年3作物・2畜産を同時表示します。作物はha／元5分セルのモデル収穫面積、家畜は頭／km²のモデル密度です。品目選択ではその数量色を表示し、ほかの作物の正値輪郭と家畜の点を残します。作物選択では家畜を薄くします。輪郭や点は農場境界・個体ではありません。代表名称は保存格子の正値かつ陸域内の例示位置です。白い数量面は有効0、灰色斜線は未収録です。元の数量・年・単位・解像度とCC BY 4.0の帰属を保持し、補間・国計・量の足し合わせは行いません。保存5品目は全国の上位10品目・順位を意味しません。林業は別ページで事例と一部地域の森林参考図を示します。全域の森林分布、国別生産・貿易・世界シェアと推移は未整備です。'},
   industry:{title:'オセアニアの主要産業を読む',takeaway:'豪州の鉱床・沿岸加工、NZの集乳圏・植林材加工、PNG（パプアニューギニア）の金・銅・LNG、ニューカレドニアのニッケル、太平洋島嶼の水産加工・観光が異なる条件で集積する。',explanation:'鉱床に制約される採掘、原料・電力・港に支えられる加工、大学や観光資源に結び付くサービスを18産業で示します。資源輸出の大きい豪州だけで島々の経済を代表させません。都市案内と国計注記は工場ではなく、記号サイズは生産量を表しません。統計は地図下で対象年・分母・工程を区別します。'},
   population:{title:'オセアニアの人口分布を読む',takeaway:'沿岸と内陸、大陸と小さな島の居住を、交通・公共サービス・制度と合わせて比べます。',explanation:'人口密度と都市中心を切り替え、地図直下の項目や国・地域を選んで暮らしの背景を読みます。未収録は無人を意味せず、都市中心は国全体の人口の代用ではありません。人種・民族と宗教の地域分布資料は未整備です。'},
  };
